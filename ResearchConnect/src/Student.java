@@ -1,5 +1,8 @@
 /**
- * Student is an abstract class which has information regarding Student's research interests 
+ * Student is an abstract class which has information regarding Student's research interests.
+ * 
+ * @author Benjamin Huynh
+ * @version 11/?/2026
  */
 public abstract class Student 
 {
