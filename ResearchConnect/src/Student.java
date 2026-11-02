@@ -6,9 +6,12 @@
  */
 public abstract class Student 
 {
+	// data fields
 	private String firstName;
 	private String lastName;
 	private String major;
+	private String researchInt;
+	private String researchWords;
 	private int studentID;
 	
 }
