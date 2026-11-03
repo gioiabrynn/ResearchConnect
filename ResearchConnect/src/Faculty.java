@@ -6,11 +6,17 @@
  */
 public abstract class Faculty 
 {
-	// data fields
+	/**
+	 * Data fields for the class Faculty
+	 * 
+	 */
+	private int facultyID;
 	private String firstName;
 	private String lastName;
 	private String department;
 	private String researchInt;
 	private String researchWords;
-	private int facultyID;
+	private String startTime;
+	private String endTime;
+
 }
