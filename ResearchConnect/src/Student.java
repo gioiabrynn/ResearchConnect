@@ -44,4 +44,24 @@ public abstract class Student
 		this.endTime = endTime;
 	}
 	
+	/**
+	 * Gets the ID number of a student
+	 * @return ID number of a student
+	 */
+	public int getStudentID()
+	{
+		return studentID;
+	}
+	
+	/**
+	 * Gets the Stockton ID number of a student
+	 * @return Stockton ID number of a student
+	 */
+	public String getStocktonStudentID()
+	{
+		return "Z00" + studentID;
+	}
+	
+	
+	
 }
