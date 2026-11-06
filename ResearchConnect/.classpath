@@ -40,9 +40,7 @@
 	<classpathentry kind="lib" path="lib/graphics2d-0.40.jar"/>
 	<classpathentry kind="lib" path="lib/jakarta.activation-2.0.1.jar"/>
 	<classpathentry kind="lib" path="lib/jakarta.xml.bind-api-3.0.1.jar"/>
-	<classpathentry kind="lib" path="lib/LICENSE"/>
 	<classpathentry kind="lib" path="lib/log4j-api-2.18.0.jar"/>
-	<classpathentry kind="lib" path="lib/NOTICE"/>
 	<classpathentry kind="lib" path="lib/pdfbox-2.0.26.jar"/>
 	<classpathentry kind="lib" path="lib/poi-5.2.3.jar"/>
 	<classpathentry kind="lib" path="lib/poi-examples-5.2.3.jar"/>
