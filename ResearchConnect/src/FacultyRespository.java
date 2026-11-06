@@ -4,7 +4,7 @@
  * @author Benjamin Huynh
  * @version 11/?/2026
  */
-public class FacultyRespository 
+public class FacultyRespository implements ResearchRepository
 {
 
 }
