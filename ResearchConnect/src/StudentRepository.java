@@ -39,33 +39,7 @@ public class StudentRepository implements ResearchRepository
 	{
 		System.out.print("Enter Student ID: ");
 		int id = in.nextInt();
-		
-		System.out.print("Enter student's first name: ");
-		String first = in.nextLine();
-		
-		System.out.print("Enter student's last name: ");
-		String last = in.nextLine();
-		
-		System.out.print("Enter student's major: ");
-		String major = in.nextLine();
-		
-		System.out.print("Enter student's interest of research: ");
-		String interest = in.nextLine();
-		
-		System.out.print("Enter student's research keywords (can be multiple): ");
-		ArrayList<String> keywords = new ArrayList<String>();
-		while(in.hasNext())
-		{
-			keywords.add(in.hasNext());
-		}
-		
-		System.out.print("Enter student's start availability time: ");
-		String start = in.nextLine();
-		
-		System.out.print("Enter student's end availability time: ");
-		String end = in.nextLine();
-		
-		s.add(new Student(id, first, last, major, interest, keywords, start, end));
+		s.add(getInfo(id));
 	}
 	
 	/**
@@ -79,34 +53,7 @@ public class StudentRepository implements ResearchRepository
 		{
 			if (student.getId() == id)
 			{
-				in.nextLine();
-				
-				System.out.print("Enter student's new first name: ");
-				String newFirst = in.nextLine();
-				
-				System.out.print("Enter student's new last name: ");
-				String newLast = in.nextLine();
-				
-				System.out.print("Enter student's new major: ");
-				String newMajor = in.nextLine();
-				
-				System.out.print("Enter student's new interest of research: ");
-				String newInterest = in.nextLine();
-				
-				System.out.print("Enter student's new research keywords (can be multiple): ");
-				ArrayList<String> newKeywords = new ArrayList<String>();
-				while(in.hasNext())
-				{
-					newKeywords.add(in.hasNext());
-				}
-				
-				System.out.print("Enter student's start availability time: ");
-				String newStart = in.nextLine();
-				
-				System.out.print("Enter student's end availability time: ");
-				String newEnd = in.nextLine();
-				s.set(s.indexOf(s), new Student(id, newFirst, newLast, newMajor, newInterest, newKeywords, newStart, newEnd));
-				
+				s.set(s.indexOf(s), getInfo(id));
 				System.out.println("Updated "+ s);
 			}
 		}
@@ -128,5 +75,36 @@ public class StudentRepository implements ResearchRepository
 				return;
 			}
 		}
+	}
+	
+	/**
+	 * Gather's information about the student
+	 * 
+	 * @param id Student's ID
+	 * @return Student
+	 */
+	private Student getInfo(int id) {
+		System.out.print("Enter faculty's first name: ");
+		String first = in.nextLine();
+		
+		System.out.print("Enter faculty's last name: ");
+		String last = in.nextLine();
+		
+		System.out.print("Enter faculty's department: ");
+		String major = in.nextLine();
+		
+		System.out.print("Enter faculty's interest of research: ");
+		String interest = in.nextLine();
+		
+		System.out.print("Enter faculty's research keywords as \"interest 1, interest 2, interest 3, ...\": ");
+		ArrayList<String> keywords = new ArrayList<>(Arrays.asList(in.nextLine().split(", ")));
+		
+		System.out.print("Enter faculty's start availability time (HH:MM): ");
+		String start = in.nextLine();
+		
+		System.out.print("Enter faculty's end availability time (HH:MM): ");
+		String end = in.nextLine();
+		
+		return new Student(id, first, last, major, interest, keywords, start, end);
 	}
 }
