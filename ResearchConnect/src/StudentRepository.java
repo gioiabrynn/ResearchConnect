@@ -10,15 +10,16 @@ public class StudentRepository implements ResearchRepository
 {
 	ArrayList<Student> s = new ArrayList<>();
 	Scanner in = new Scanner(System.in);
+	private ResearchRepository studentRepository;
 	
 	public <T> Optional<T> findByID()
 	{
-		return null;
+		return studentRepository.findByID();
 	}
 	
-	public <T> Iterable<T> findAll()
+	public Iterable<Object> findAll()
 	{
-		return null;
+		return studentRepository.findAll();
 	}
 	
 	public void add()
@@ -58,12 +59,55 @@ public class StudentRepository implements ResearchRepository
 	{
 		System.out.print("Enter Student ID: ");
 		int id = in.nextInt();
+		for (Student student : s)
+		{
+			if (student.getId() == id)
+			{
+				in.nextLine();
+				
+				System.out.print("Enter student's new first name: ");
+				String newFirst = in.nextLine();
+				
+				System.out.print("Enter student's new last name: ");
+				String newLast = in.nextLine();
+				
+				System.out.print("Enter student's new major: ");
+				String newMajor = in.nextLine();
+				
+				System.out.print("Enter student's new interest of research: ");
+				String newInterest = in.nextLine();
+				
+				System.out.print("Enter student's new research keywords (can be multiple): ");
+				ArrayList<String> newKeywords = new ArrayList<String>();
+				while(in.hasNext())
+				{
+					newKeywords.add(in.hasNext());
+				}
+				
+				System.out.print("Enter student's start availability time: ");
+				String newStart = in.nextLine();
+				
+				System.out.print("Enter student's end availability time: ");
+				String newEnd = in.nextLine();
+				s.set(s.indexOf(s), new Student(id, newFirst, newLast, newMajor, newInterest, newKeywords, newStart, newEnd));
+				
+				System.out.println("Updated "+ s);
+			}
+		}
 	}
 	
 	public void removeByID()
 	{
 		System.out.print("Enter Student ID: ");
 		int id = in.nextInt();
-		s.remove(id);
+		for (Student student : s)
+		{
+			if (student.getId() == id)
+			{
+				s.remove(student);
+				System.out.println("Removed " + s);
+				return;
+			}
+		}
 	}
 }

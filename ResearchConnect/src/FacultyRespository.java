@@ -10,15 +10,16 @@ public class FacultyRespository implements ResearchRepository
 {
 	ArrayList<Faculty> f = new ArrayList<>();
 	Scanner in = new Scanner(System.in);
+	private ResearchRepository facultyRepository;
 	
 	public <T> Optional<T> findByID()
 	{
-		return null;
+		return facultyRepository.findByID();
 	}
 	
-	public <T> Iterable<T> findAll()
+	public Iterable<Object> findAll()
 	{
-		return null;
+		return facultyRepository.findAll();
 	}
 	
 	public void add()
@@ -58,12 +59,55 @@ public class FacultyRespository implements ResearchRepository
 	{
 		System.out.print("Enter Faculty ID: ");
 		int id = in.nextInt();
+		for (Faculty faculty : f)
+		{
+			if (faculty.getId() == id)
+			{
+				in.nextLine();
+				
+				System.out.print("Enter faculty's new first name: ");
+				String newFirst = in.nextLine();
+				
+				System.out.print("Enter faculty's new last name: ");
+				String newLast = in.nextLine();
+				
+				System.out.print("Enter faculty's new department: ");
+				String newDep = in.nextLine();
+				
+				System.out.print("Enter faculty's new interest of research: ");
+				String newInterest = in.nextLine();
+				
+				System.out.print("Enter faculty's new research keywords (can be multiple): ");
+				ArrayList<String> newKeywords = new ArrayList<String>();
+				while(in.hasNext())
+				{
+					newKeywords.add(in.hasNext());
+				}
+				
+				System.out.print("Enter faculty's start availability time: ");
+				String newStart = in.nextLine();
+				
+				System.out.print("Enter faculty's end availability time: ");
+				String newEnd = in.nextLine();
+				f.set(f.indexOf(f), new Faculty(id, newFirst, newLast, newDep, newInterest, newKeywords, newStart, newEnd));
+				
+				System.out.println("Updated "+ f);
+			}
+		}
 	}
 	
 	public void removeByID()
 	{
-		System.out.print("Enter Faculty ID: ");
+		System.out.print("Enter Student ID: ");
 		int id = in.nextInt();
-		f.remove(id);
+		for (Faculty faculty : f)
+		{
+			if (faculty.getId() == id)
+			{
+				f.remove(faculty);
+				System.out.println("Removed " + f);
+				return;
+			}
+		}
 	}
 }
