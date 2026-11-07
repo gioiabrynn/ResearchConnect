@@ -12,16 +12,29 @@ public class StudentRepository implements ResearchRepository
 	Scanner in = new Scanner(System.in);
 	private ResearchRepository studentRepository;
 	
+	/**
+	 * Finds the information of a student by ID
+	 * 
+	 * @return student's information by ID
+	 */
 	public <T> Optional<T> findByID()
 	{
 		return studentRepository.findByID();
 	}
 	
+	/**
+	 * Finds all students' information
+	 * 
+	 * @return all of the information of students
+	 */
 	public Iterable<Object> findAll()
 	{
 		return studentRepository.findAll();
 	}
 	
+	/**
+	 * Adds a new student into the data
+	 */
 	public void add()
 	{
 		System.out.print("Enter Student ID: ");
@@ -55,6 +68,9 @@ public class StudentRepository implements ResearchRepository
 		s.add(new Student(id, first, last, major, interest, keywords, start, end));
 	}
 	
+	/**
+	 * Updates a student's information
+	 */
 	public void update()
 	{
 		System.out.print("Enter Student ID: ");
@@ -96,6 +112,9 @@ public class StudentRepository implements ResearchRepository
 		}
 	}
 	
+	/**
+	 * Removes a student from the data by inputting their ID number to remove it.
+	 */
 	public void removeByID()
 	{
 		System.out.print("Enter Student ID: ");

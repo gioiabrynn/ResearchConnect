@@ -12,16 +12,29 @@ public class FacultyRespository implements ResearchRepository
 	Scanner in = new Scanner(System.in);
 	private ResearchRepository facultyRepository;
 	
+	/**
+	 * Finds the information of a faculty by ID
+	 * 
+	 * @return Faculty's information by ID
+	 */
 	public <T> Optional<T> findByID()
 	{
 		return facultyRepository.findByID();
 	}
 	
+	/**
+	 * Finds all faculty information
+	 * 
+	 * @return all of the information of faculty
+	 */
 	public Iterable<Object> findAll()
 	{
 		return facultyRepository.findAll();
 	}
 	
+	/**
+	 * Adds a new faculty member into the data
+	 */
 	public void add()
 	{
 		System.out.print("Enter Faculty ID: ");
@@ -55,6 +68,9 @@ public class FacultyRespository implements ResearchRepository
 		f.add(new Faculty(id, first, last, department, interest, keywords, start, end));
 	}
 	
+	/**
+	 * Updates a faculty's information
+	 */
 	public void update()
 	{
 		System.out.print("Enter Faculty ID: ");
@@ -96,6 +112,9 @@ public class FacultyRespository implements ResearchRepository
 		}
 	}
 	
+	/**
+	 * Removes a faculty member from the data by inputting their ID number to remove it.
+	 */
 	public void removeByID()
 	{
 		System.out.print("Enter Student ID: ");
