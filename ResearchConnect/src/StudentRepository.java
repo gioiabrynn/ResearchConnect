@@ -6,5 +6,5 @@
  */
 public class StudentRepository implements ResearchRepository
 {
-
+	
 }
