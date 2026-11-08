@@ -84,25 +84,25 @@ public class StudentRepository implements ResearchRepository
 	 * @return Student
 	 */
 	private Student getInfo(int id) {
-		System.out.print("Enter faculty's first name: ");
+		System.out.print("Enter student's first name: ");
 		String first = in.nextLine();
 		
-		System.out.print("Enter faculty's last name: ");
+		System.out.print("Enter student's last name: ");
 		String last = in.nextLine();
 		
-		System.out.print("Enter faculty's department: ");
+		System.out.print("Enter student's major: ");
 		String major = in.nextLine();
 		
-		System.out.print("Enter faculty's interest of research: ");
+		System.out.print("Enter student's interest of research: ");
 		String interest = in.nextLine();
 		
-		System.out.print("Enter faculty's research keywords as \"interest 1, interest 2, interest 3, ...\": ");
+		System.out.print("Enter student's research keywords as \"interest 1, interest 2, interest 3, ...\": ");
 		ArrayList<String> keywords = new ArrayList<>(Arrays.asList(in.nextLine().split(", ")));
 		
-		System.out.print("Enter faculty's start availability time (HH:MM): ");
+		System.out.print("Enter student's start availability time (HH:MM): ");
 		String start = in.nextLine();
 		
-		System.out.print("Enter faculty's end availability time (HH:MM): ");
+		System.out.print("Enter student's end availability time (HH:MM): ");
 		String end = in.nextLine();
 		
 		return new Student(id, first, last, major, interest, keywords, start, end);
