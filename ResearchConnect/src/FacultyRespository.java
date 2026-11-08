@@ -17,9 +17,9 @@ public class FacultyRespository implements ResearchRepository
 	 * 
 	 * @return Faculty's information by ID
 	 */
-	public <T> Optional<T> findByID()
+	public <T> Optional<T> findByID(int id)
 	{
-		return facultyRepository.findByID();
+		return facultyRepository.findByID(id);
 	}
 	
 	/**
@@ -27,7 +27,7 @@ public class FacultyRespository implements ResearchRepository
 	 * 
 	 * @return all of the information of faculty
 	 */
-	public Iterable<Object> findAll()
+	public <T> List<T> findAll()
 	{
 		return facultyRepository.findAll();
 	}

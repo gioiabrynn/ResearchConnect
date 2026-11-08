@@ -10,15 +10,15 @@ public interface ResearchRepository
 {
 	/**
 	 * Finds a person by ID number.
-	 * @param <T>
+	 * @param id the ID number
 	 */
-	public <T> Optional<T> findByID();
+	public <T> Optional<T> findByID(int id);
 	
 	/**
 	 * Finds all person from the type.
 	 * @param <T>
 	 */
-	public <T> Iterable<T> findAll();
+	public <T> List<T> findAll();
 	
 	/**
 	 * Adds a person into the list.

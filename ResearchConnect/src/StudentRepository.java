@@ -17,9 +17,9 @@ public class StudentRepository implements ResearchRepository
 	 * 
 	 * @return student's information by ID
 	 */
-	public <T> Optional<T> findByID()
+	public <T> Optional<T> findByID(int id)
 	{
-		return studentRepository.findByID();
+		return studentRepository.findByID(id);
 	}
 	
 	/**
@@ -27,7 +27,7 @@ public class StudentRepository implements ResearchRepository
 	 * 
 	 * @return all of the information of students
 	 */
-	public Iterable<Object> findAll()
+	public <T> List<T> findAll()
 	{
 		return studentRepository.findAll();
 	}

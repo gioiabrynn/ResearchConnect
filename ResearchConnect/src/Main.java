@@ -10,6 +10,5 @@ public class Main {
 		List<Person> studentList = builder.PersonList("src/StudentData.xlsx", true);
 		List<Person> facultyList = builder.PersonList("src/FacultyData.xlsx", false);
 		
-		
 	}
 }
