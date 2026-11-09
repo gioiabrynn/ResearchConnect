@@ -10,7 +10,7 @@ public class StudentRepository implements ResearchRepository
 {
 	// TODO: fix some of the methods like findByID and findAll
 	ArrayList<Student> s = new ArrayList<>();
-	HashMap<Student, Integer> sMap = new HashMap<>();
+	HashMap<Integer, Student> sMap = new HashMap<>();
 	Scanner in = new Scanner(System.in);
 	private ResearchRepository studentRepository;
 	
