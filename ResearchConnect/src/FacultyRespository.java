@@ -8,6 +8,7 @@ import java.util.*;
  */
 public class FacultyRespository implements ResearchRepository
 {
+	// TODO: fix some of the methods like findByID and findAll
 	ArrayList<Faculty> f = new ArrayList<>();
 	Scanner in = new Scanner(System.in);
 	private ResearchRepository facultyRepository;
