@@ -19,7 +19,7 @@ public class PersonBuilder {
 	// TODO: Add Binary Tree and HashMap
 	
 	/**
-	 *  Uses Person class to create a list of Students of Faculty members based on isStudent parameter
+	 * Uses Person class to create a list of Students of Faculty members based on isStudent parameter
 	 * @param filePath The .xlsx file path, e.g. "src/PersonData.xlsx"
 	 * @param isStudent 'true' for Students, 'false' for Faculty
 	 * @return List<Person> A list of either Students or Faculty members
@@ -63,4 +63,49 @@ public class PersonBuilder {
 		
 		return personList;
 	}
+	
+	/**
+	 * Creates a binary tree with the heap property using personList.
+	 * 
+	 * @param filePath The .xlsx file path, e.g. "src/PersonData.xlsx"
+	 * @param isStudent 'true' for Students, 'false' for Faculty
+	 * @return BTreeNode The root node of the binary tree, or null if empty.
+	 * @throws EncryptedDocumentException
+	 * @throws IOException
+	 */
+	public BinaryTreeNode PersonTree(String filePath, boolean isStudent) throws EncryptedDocumentException, IOException {
+		// Calls PersonList to make a list of all students automatically sorted by ID
+		List<Person> personList = PersonList(filePath, isStudent);
+		
+		if (personList.isEmpty()) {
+			return null;
+		}
+		
+		// Create a list of nodes to link parents and children in level-order
+		List<BinaryTreeNode> nodeBuffer = new ArrayList<>();
+		for (Person person : personList) {
+			nodeBuffer.add(new BinaryTreeNode(person));
+		}
+		
+		// Link the nodes to form the tree from left to right per layer
+		int size = nodeBuffer.size();
+		for (int i = 0; i < size; i++) {
+			BinaryTreeNode parent = nodeBuffer.get(i);
+			
+			int leftIndex = 2 * i + 1;
+			int rightIndex = 2 * i + 2;
+			
+			if (leftIndex < size) {
+				parent.setLeft(nodeBuffer.get(leftIndex));
+			}
+			
+			if (rightIndex < size) {
+				parent.setRight(nodeBuffer.get(rightIndex));
+			}
+		}
+		
+		// The root of the tree is the first element, which has the lowest ID
+		return nodeBuffer.get(0);
+	}
+
 }
