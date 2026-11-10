@@ -12,9 +12,24 @@ public interface ResearchRepository
 	 * Finds a person by ID number.
 	 * @param id the ID number
 	 */
-	public default <T> Optional<T> findByID(int id, ArrayList a)
+	public default Person findByID(int id, ArrayList<Person> a)
 	{
+		int left = 0;
+		int right = a.size() - 1;
 		
+		while (left <= right)
+		{
+			int mid = left + (right - left) / 2;
+			
+			if (a.get(mid).getId() == id)
+				return a.get(mid);
+			else if (a.get(mid).getId() > id)
+				right = mid - 1;
+			else
+				left = mid + 1;
+		}
+		
+		return null;
 	}
 	
 	/**

@@ -12,17 +12,6 @@ public class FacultyRespository implements ResearchRepository
 	ArrayList<Faculty> f = new ArrayList<>();
 	HashMap<Integer, Faculty> fMap = new HashMap<>();
 	Scanner in = new Scanner(System.in);
-	private ResearchRepository facultyRepository;
-	
-	/**
-	 * Finds the information of a faculty by ID
-	 * 
-	 * @return Faculty's information by ID
-	 */
-	public <T> Optional<T> findByID(int id)
-	{
-		return facultyRepository.findByID(id);
-	}
 	
 	/**
 	 * Adds a new faculty member into the data

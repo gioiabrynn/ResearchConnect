@@ -12,18 +12,7 @@ public class StudentRepository implements ResearchRepository
 	ArrayList<Student> s = new ArrayList<>();
 	HashMap<Integer, Student> sMap = new HashMap<>();
 	Scanner in = new Scanner(System.in);
-	private ResearchRepository studentRepository;
-	
-	/**
-	 * Finds the information of a student by ID
-	 * 
-	 * @return student's information by ID
-	 */
-	public <T> Optional<T> findByID(int id)
-	{
-		
-	}
-	
+
 	/**
 	 * Adds a new student into the data
 	 */
