@@ -25,16 +25,6 @@ public class FacultyRespository implements ResearchRepository
 	}
 	
 	/**
-	 * Finds all faculty information
-	 * 
-	 * @return all of the information of faculty
-	 */
-	public <T> List<T> findAll()
-	{
-		return facultyRepository.findAll();
-	}
-	
-	/**
 	 * Adds a new faculty member into the data
 	 */
 	public void add()

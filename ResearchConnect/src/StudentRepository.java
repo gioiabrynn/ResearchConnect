@@ -21,17 +21,7 @@ public class StudentRepository implements ResearchRepository
 	 */
 	public <T> Optional<T> findByID(int id)
 	{
-		return studentRepository.findByID(id);
-	}
-	
-	/**
-	 * Finds all students' information
-	 * 
-	 * @return all of the information of students
-	 */
-	public <T> List<T> findAll()
-	{
-		return studentRepository.findAll();
+		
 	}
 	
 	/**

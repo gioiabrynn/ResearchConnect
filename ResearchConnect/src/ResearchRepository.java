@@ -12,13 +12,10 @@ public interface ResearchRepository
 	 * Finds a person by ID number.
 	 * @param id the ID number
 	 */
-	public <T> Optional<T> findByID(int id);
-	
-	/**
-	 * Finds all person from the type.
-	 * @param <T>
-	 */
-	public <T> List<T> findAll();
+	public default <T> Optional<T> findByID(int id, ArrayList a)
+	{
+		
+	}
 	
 	/**
 	 * Adds a person into the list.
