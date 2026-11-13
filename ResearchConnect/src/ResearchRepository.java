@@ -319,7 +319,7 @@ public interface ResearchRepository {
 		String department = null;
 		String major = null;
 		
-		System.out.print("Enter the faculty member's ID (After 'Z00'): ");
+		System.out.print("Enter the person's ID (After 'Z00'): ");
 		int id = in.nextInt();
 		
 		in.nextLine();
