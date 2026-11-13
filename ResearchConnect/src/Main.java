@@ -1,7 +1,5 @@
 import java.io.IOException;
-import java.util.ArrayDeque;
 import java.util.List;
-import java.util.Queue;
 
 import org.apache.poi.EncryptedDocumentException;
 
@@ -17,20 +15,20 @@ public class Main {
 		BinaryTreeNode student = tree.PersonTree("src/StudentData.xlsx", true);
 		BinaryTreeNode faculty = tree.PersonTree("src/FacultyData.xlsx", true);
 		
-		Queue<BinaryTreeNode> node = new ArrayDeque<BinaryTreeNode>();
-		node.add(student);
+		BinaryTreeNode.PrintTree(student);
+		BinaryTreeNode.PrintTree(faculty);
+		System.out.println(ResearchRepository.findByID(228894, student));
+		System.out.println(ResearchRepository.findByID(228894, studentList));
 		
-		while (!node.isEmpty()) {
-			BinaryTreeNode n = node.remove();
-			System.out.println(n);
-			
-			if (n.getLeft() != null) {
-				node.add(n.getLeft());
-			}
-			
-			if (n.getRight() != null) {
-				node.add(n.getRight());
-			}
-		}
+		Person updateFaculty = ResearchRepository.getInfo(false);
+		// Person updateStudent = ResearchRepository.getInfo(true);
+		System.out.println(ResearchRepository.update(faculty, 420110, updateFaculty));
+		// System.out.println(ResearchRepository.update(studentList, 228894, updateStudent));
+		
+		BinaryTreeNode.PrintTree(faculty);
+		
+		ResearchRepository.removeByID(faculty, 420110);
+		
+		BinaryTreeNode.PrintTree(faculty);
 	}
 }

@@ -14,19 +14,10 @@ public class FacultyRespository implements ResearchRepository
 	Scanner in = new Scanner(System.in);
 	
 	/**
-	 * Adds a new faculty member into the data
-	 */
-	public void add()
-	{
-		System.out.print("Enter Faculty ID: ");
-		int id = in.nextInt();
-		
-		f.add(getInfo(id));
-	}
-	
-	/**
 	 * Updates a faculty's information
 	 */
+	
+	/**
 	public void update()
 	{
 		System.out.print("Enter Faculty ID: ");
@@ -44,6 +35,8 @@ public class FacultyRespository implements ResearchRepository
 	/**
 	 * Removes a faculty member from the data by inputting their ID number to remove it.
 	 */
+	
+	/**
 	public void removeByID()
 	{
 		System.out.print("Enter Student ID: ");
@@ -65,28 +58,34 @@ public class FacultyRespository implements ResearchRepository
 	 * @param id Faculty member's ID
 	 * @return Faculty
 	 */
-	private Faculty getInfo(int id) {
-		System.out.print("Enter faculty's first name: ");
+	
+	/**
+	private Faculty getInfo() {
+		System.out.print("Enter the faculty member's ID (After 'Z00'): ");
+		int id = in.nextInt();
+		
+		System.out.print("Enter first name: ");
 		String first = in.nextLine();
 		
-		System.out.print("Enter faculty's last name: ");
+		System.out.print("Enter last name: ");
 		String last = in.nextLine();
 		
-		System.out.print("Enter faculty's department: ");
+		System.out.print("Enter department: ");
 		String department = in.nextLine();
 		
-		System.out.print("Enter faculty's interest of research: ");
+		System.out.print("Enter research interest: ");
 		String interest = in.nextLine();
 		
-		System.out.print("Enter faculty's research keywords as \"interest 1, interest 2, interest 3, ...\": ");
+		System.out.print("Enter research keywords as \"interest 1, interest 2, interest 3, ...\": ");
 		ArrayList<String> keywords = new ArrayList<>(Arrays.asList(in.nextLine().split(", ")));
 		
-		System.out.print("Enter faculty's start availability time (HH:MM): ");
+		System.out.print("Enter the start of the availability time (HH:MM): ");
 		String start = in.nextLine();
 		
-		System.out.print("Enter faculty's end availability time (HH:MM): ");
+		System.out.print("Enter the end of the availability time (HH:MM): ");
 		String end = in.nextLine();
 		
 		return new Faculty(id, first, last, department, interest, keywords, start, end);
 	}
+	*/
 }

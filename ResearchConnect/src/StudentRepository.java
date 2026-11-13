@@ -12,20 +12,12 @@ public class StudentRepository implements ResearchRepository
 	ArrayList<Student> s = new ArrayList<>();
 	HashMap<Integer, Student> sMap = new HashMap<>();
 	Scanner in = new Scanner(System.in);
-
-	/**
-	 * Adds a new student into the data
-	 */
-	public void add()
-	{
-		System.out.print("Enter Student ID: ");
-		int id = in.nextInt();
-		s.add(getInfo(id));
-	}
 	
 	/**
 	 * Updates a student's information
 	 */
+	
+	/**
 	public void update()
 	{
 		System.out.print("Enter Student ID: ");
@@ -43,6 +35,8 @@ public class StudentRepository implements ResearchRepository
 	/**
 	 * Removes a student from the data by inputting their ID number to remove it.
 	 */
+	
+	/**
 	public void removeByID()
 	{
 		System.out.print("Enter Student ID: ");
@@ -64,6 +58,8 @@ public class StudentRepository implements ResearchRepository
 	 * @param id Student's ID
 	 * @return Student
 	 */
+	
+	/**
 	private Student getInfo(int id) {
 		System.out.print("Enter student's first name: ");
 		String first = in.nextLine();
@@ -88,4 +84,5 @@ public class StudentRepository implements ResearchRepository
 		
 		return new Student(id, first, last, major, interest, keywords, start, end);
 	}
+	*/
 }
