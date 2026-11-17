@@ -83,10 +83,10 @@ public interface ResearchRepository {
 	 * @param node Tree root to add to
 	 * @param map HashMap to add to
 	 */
-	public static void addToAll(Person person, List<Person> array, Node node) { // Add HashMap
+	public static void addToAll(Person person, List<Person> array, Node node, HashMap map) {
 		add(person, array);
 		Node.add(person, node);
-		// add(map, person);
+		map.add(person);
 	}
 	
 	/**
@@ -130,10 +130,22 @@ public interface ResearchRepository {
 		
 		return false;
 	}
-
 	
+	/**
+	 * Update a Person in all data structures simultaneously.
+	 * Ensure all structures hold the same type of Person (Student / Faculty).
+	 * 
+	 * @param person Person to update for all of the structures
+	 * @param array Array to access
+	 * @param node Tree root to access
+	 * @param map HashMap to access
+	 */
+	public static void updateAll(int id, Person person, List<Person> array, Node node, HashMap map) {
+		update(id, array, person);
+		Node.update(id, node, person);
+		map.update(id, person);
+	}
 
-	
 	/**
 	 * Removes a Person by ID from the ArrayList.
 	 * 
@@ -141,7 +153,7 @@ public interface ResearchRepository {
 	 * @param array The sorted ArrayList of people
 	 * @return Boolean True if found and removed, False if not found
 	 */
-	public static boolean removeByID(int target, List<Person> array) {
+	public static boolean remove(int target, List<Person> array) {
 		// Handles empty / nonexistent array
 		if (array == null || array.isEmpty()) {
 			return false;
@@ -166,6 +178,20 @@ public interface ResearchRepository {
 		return false;
 	}
 	
+	/**
+	 * Remove a Person from all data structures simultaneously.
+	 * Ensure all structures hold the same type of Person (Student / Faculty).
+	 * 
+	 * @param person Person to remove for all of the structures
+	 * @param array Array to access
+	 * @param node Tree root to access
+	 * @param map HashMap to access
+	 */
+	public static void removeAll(int id, List<Person> array, Node node, HashMap map) {
+		remove(id, array);
+		Node.remove(id, node);
+		map.remove(id);
+	}
 	
 	public static Person getInfo(Boolean isStudent) {
 		Scanner in = new Scanner(System.in);

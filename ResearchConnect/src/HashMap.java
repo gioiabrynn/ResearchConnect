@@ -61,14 +61,39 @@ public class HashMap {
 	    }
 	}
 
-
+	/**
+     * Finds a Person using their ID
+     *
+     * @param id The ID of the Person to find
+     * @return The Person associated with the ID
+     */
+    public Person findByID(int id) {
+        return people.get(id);
+    }
+    
     /**
      * Adds a Person to the HashMap
      *
      * @param person The Person to add
      */
-    public void addPerson(Person person) {
+    public void add(Person person) {
         people.put(person.getId(), person);
+    }
+    
+    /**
+     * Updates a Person, replacing the value by default, 
+     * or removing then adding back if ID changes
+     * 
+     * @param id The ID of the person to update
+     * @param person The new Person to add
+     */
+    public void update(int id, Person person) {
+    	if (person.getId() == id) {
+    		people.replace(id, person);
+    	} else {
+    		remove(id);
+    		add(person);
+    	}
     }
 
     /**
@@ -76,18 +101,8 @@ public class HashMap {
      *
      * @param id The ID of the Person to remove
      */
-    public void removePerson(int id) {
+    public void remove(int id) {
         people.remove(id);
-    }
-
-    /**
-     * Finds a Person using their ID
-     *
-     * @param id The ID of the Person to find
-     * @return The Person associated with the ID
-     */
-    public Person getPerson(int id) {
-        return people.get(id);
     }
 
     /**

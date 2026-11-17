@@ -115,7 +115,7 @@ public class Node {
 	    // If the target ID and person's ID differ, remove the old node and add the new one
 	    if (target != person.getId()) {
 	        if (findByID(target, root) != null) {
-	            root = removeByID(target, root);
+	            root = remove(target, root);
 	            root = add(person, root);
 	        }
 	        return root;
@@ -144,7 +144,7 @@ public class Node {
 	 * @param root The root node of the binary tree
 	 * @return The updated root node of the tree
 	 */
-	public static Node removeByID(int target, Node root) {
+	public static Node remove(int target, Node root) {
 		// Handles nonexistent tree
 		if (root == null) {
 	        return null;
@@ -152,9 +152,9 @@ public class Node {
 
 		// Recursive call to find the node to remove
 	    if (target < root.getData().getId()) {
-	        root.setLeft(removeByID(target, root.getLeft()));
+	        root.setLeft(remove(target, root.getLeft()));
 	    } else if (target > root.getData().getId()) {
-	        root.setRight(removeByID(target, root.getRight()));
+	        root.setRight(remove(target, root.getRight()));
 	    } else {
 	        // If the node has 0 children, remove it
 	    	// If the child has 1 child, replace the node with its child
@@ -175,7 +175,7 @@ public class Node {
 	        root.setData(successor.getData());
 
 	        // Recursively delete the successor from the right subtree
-	        root.setRight(removeByID(successor.getData().getId(), root.getRight()));
+	        root.setRight(remove(successor.getData().getId(), root.getRight()));
 	    }
 
 	    return root;
