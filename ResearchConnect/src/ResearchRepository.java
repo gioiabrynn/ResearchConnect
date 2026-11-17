@@ -32,37 +32,6 @@ public interface ResearchRepository {
 		
 		return null;
 	}
-	
-	/**
-	 * Finds a person by ID number using a loop.
-	 * 
-	 * @param target The ID number
-	 * @param root The root node of the tree to search through
-	 * @return Person The person with the desired ID
-	 */
-	public static Person findByID(int target, Node root) {
-		Node current = root;
-
-	    while (current != null) {
-	        if (target == current.getData().getId()) {
-	            return current.getData(); // Target ID matches current node's, return the node
-	        } else if (target < current.getData().getId()) {
-	            current = current.getLeft(); // Target ID is smaller than current, go left
-	        } else {
-	            current = current.getRight(); // Target ID is larger than current, go right
-	        }
-	    }
-
-	    return null; // Target ID is not in the tree
-	}
-	
-	/**
-	 * TODO: Finds a person by ID number using a HashMap
-	 * @param id The ID number
-	 * @param map The HashMap to pull from
-	 */
-	
-	
 
 	/**
 	 * Inserts a new Person into the list while maintaining its sort by ID.
@@ -106,47 +75,6 @@ public interface ResearchRepository {
 	}
 	
 	/**
-	 * Inserts a new Person into the tree.
-	 * 
-	 * @param person The new Person object to be added
-	 * @param root The root node of the binary tree
-	 * @return Node The root node of the updated tree
-	 */
-	public static Node add(Person person, Node root) {
-		// Handles nonexistent person
-		if (person == null) {
-	        return root;
-	    }
-		
-		// Handles nonexistent tree
-	    if (root == null) {
-	        return new Node(person);
-	    }
-
-	    int currentId = root.getData().getId();
-
-	    // Goes left if the target is smaller than the current, right if larger
-	    if (person.getId() < currentId) {
-	        root.setLeft(add(person, root.getLeft()));
-	    } else if (person.getId() > currentId) {
-	        root.setRight(add(person, root.getRight()));
-	    } else {
-	    	// Handles equal IDs
-	        System.out.println("A person with the ID '" + person.getId() + "' already exists, no changes made");
-	    }
-
-	    return root;
-	}
-	
-	/**
-	 * TODO: Adds a new Person to the HashMap
-	 * @param person The Person to be added
-	 * @param map The HashMap to add to
-	 */
-	
-
-	
-	/**
 	 * Add a Person to all data structures simultaneously.
 	 * Ensure all structures hold the same type of Person (Student / Faculty).
 	 * 
@@ -157,7 +85,7 @@ public interface ResearchRepository {
 	 */
 	public static void addToAll(Person person, List<Person> array, Node node) { // Add HashMap
 		add(person, array);
-		add(person, node);
+		Node.add(person, node);
 		// add(map, person);
 	}
 	
@@ -203,44 +131,7 @@ public interface ResearchRepository {
 		return false;
 	}
 
-	/**
-	 * Updates a Person's information, if the ID changes, removes and re-inserts to maintain BST sorting.
-	 * 
-	 * @param root The root node of the binary tree
-	 * @param target The current ID of the person to update
-	 * @param person The Person object containing the updated details
-	 * @return Node The root node of the updated tree
-	 */
-	public static Node update(int target, Node root, Person person) {
-		// Handles nonexistent tree / person
-		if (root == null || person == null) {
-	        return root;
-	    }
-
-	    // If the target ID and person's ID differ, remove the old node and add the new one
-	    if (target != person.getId()) {
-	        if (findByID(target, root) != null) {
-	            root = removeByID(target, root);
-	            root = add(person, root);
-	        }
-	        return root;
-	    }
-
-	    // If the IDs are the same, update as normal
-	    Node current = root;
-	    while (current != null) {
-	        if (target == current.getData().getId()) {
-	            current.setData(person);
-	            break;
-	        } else if (target < current.getData().getId()) {
-	            current = current.getLeft();
-	        } else {
-	            current = current.getRight();
-	        }
-	    }
-	    
-	    return root;
-	}
+	
 
 	
 	/**
@@ -250,7 +141,7 @@ public interface ResearchRepository {
 	 * @param array The sorted ArrayList of people
 	 * @return Boolean True if found and removed, False if not found
 	 */
-	public static boolean Node(int target, List<Person> array) {
+	public static boolean removeByID(int target, List<Person> array) {
 		// Handles empty / nonexistent array
 		if (array == null || array.isEmpty()) {
 			return false;
@@ -274,51 +165,7 @@ public interface ResearchRepository {
 		
 		return false;
 	}
-
-	/**
-	 * Removes a person by ID and restores BST sorting.
-	 * 
-	 * @param target The ID number of the person to remove
-	 * @param root The root node of the binary tree
-	 * @return The updated root node of the tree
-	 */
-	public static Node removeByID(int target, Node root) {
-		// Handles nonexistent tree
-		if (root == null) {
-	        return null;
-	    }
-
-		// Recursive call to find the node to remove
-	    if (target < root.getData().getId()) {
-	        root.setLeft(removeByID(target, root.getLeft()));
-	    } else if (target > root.getData().getId()) {
-	        root.setRight(removeByID(target, root.getRight()));
-	    } else {
-	        // If the node has 0 children, remove it
-	    	// If the child has 1 child, replace the node with its child
-	        if (root.getLeft() == null) {
-	            return root.getRight();
-	        } else if (root.getRight() == null) {
-	            return root.getLeft();
-	        }
-
-	        // If the node has 2 children
-	        // Find the leftmost node in the right subtree
-	        Node successor = root.getRight();
-	        while (successor.getLeft() != null) {
-	            successor = successor.getLeft();
-	        }
-
-	        // Copy the successor's data into the current node
-	        root.setData(successor.getData());
-
-	        // Recursively delete the successor from the right subtree
-	        root.setRight(removeByID(successor.getData().getId(), root.getRight()));
-	    }
-
-	    return root;
-	}
-
+	
 	
 	public static Person getInfo(Boolean isStudent) {
 		Scanner in = new Scanner(System.in);
