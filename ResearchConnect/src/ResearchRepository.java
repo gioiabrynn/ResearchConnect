@@ -9,7 +9,8 @@ import java.util.*;
 public interface ResearchRepository {
 	/**
 	 * Finds a person by ID number using a binary search.
-	 * @param id The ID number
+	 * 
+	 * @param target The ID number
 	 * @param array The array of people to search through 
 	 * @return Person The person with the desired ID
 	 */
@@ -33,35 +34,26 @@ public interface ResearchRepository {
 	}
 	
 	/**
-	 * Finds a person by ID number using a recursive search of a min-heap tree.
-	 * @param id The ID number
+	 * Finds a person by ID number using a loop.
+	 * 
+	 * @param target The ID number
 	 * @param root The root node of the tree to search through
 	 * @return Person The person with the desired ID
 	 */
 	public static Person findByID(int target, BinaryTreeNode root) {
-	    // Node doesn't exist
-	    if (root == null) {
-	        return null;
+		BinaryTreeNode current = root;
+
+	    while (current != null) {
+	        if (target == current.getData().getId()) {
+	            return current.getData(); // Target ID matches current node's, return the node
+	        } else if (target < current.getData().getId()) {
+	            current = current.getLeft(); // Target ID is smaller than current, go left
+	        } else {
+	            current = current.getRight(); // Target ID is larger than current, go right
+	        }
 	    }
-	    
-	    // Target ID found
-	    if (root.getData().getId() == target) {
-	        return root.getData();
-	    }
-	    
-	    // Uses min-heap property; if the target ID is less than the current node's ID, go back
-	    if (target < root.getData().getId()) {
-	        return null;
-	    }
-	    
-	    // Search the left subtree
-	    Person leftResult = findByID(target, root.getLeft());
-	    if (leftResult != null) {
-	        return leftResult;
-	    }
-	    
-	    // Otherwise, search the right subtree
-	    return findByID(target, root.getRight());
+
+	    return null; // Target ID is not in the tree
 	}
 	
 	/**
@@ -75,11 +67,11 @@ public interface ResearchRepository {
 	/**
 	 * Inserts a new Person into the list while maintaining its sort by ID.
 	 * 
+	 * @param person The person to add to the array
 	 * @param array The array to add the person to
-	 * @param person The persont to add to the array
 	 * @return ArrayList<Person> The updated list of People
 	 */
-	public static List<Person> add(List<Person> array, Person person) {
+	public static List<Person> add(Person person, List<Person> array) {
 		// Handles empty or nonexistent array
 		if (array == null) {
 			array = new ArrayList<>();
@@ -114,46 +106,36 @@ public interface ResearchRepository {
 	}
 	
 	/**
-	 * Inserts a new Person into the binary tree while maintaining the min-heap property.
+	 * Inserts a new Person into the tree.
 	 * 
-	 * @param root The root node of the binary tree
 	 * @param person The new Person object to be added
+	 * @param root The root node of the binary tree
 	 * @return BinaryTreeNode The root node of the updated tree
 	 */
-	public static BinaryTreeNode add(BinaryTreeNode root, Person person) {
-		BinaryTreeNode newNode = new BinaryTreeNode(person);
+	public static BinaryTreeNode add(Person person, BinaryTreeNode root) {
+		// Handles nonexistent person
+		if (person == null) {
+	        return root;
+	    }
 		
-		// If the tree is empty, the new node becomes the root
-		if (root == null) {
-			return newNode;
-		}
-		
-		// Finds the first available slot in the tree with a queue
-		Queue<BinaryTreeNode> queue = new LinkedList<>();
-		queue.add(root);
-		
-		while (!queue.isEmpty()) {
-			BinaryTreeNode current = queue.poll();
-			
-			if (current.getLeft() == null) {
-				current.setLeft(newNode);
-				break;
-			} else {
-				queue.add(current.getLeft());
-			}
-			
-			if (current.getRight() == null) {
-				current.setRight(newNode);
-				break;
-			} else {
-				queue.add(current.getRight());
-			}
-		}
-		
-		// Restore the heap
-		BinaryTreeNode.restoreHeapUp(root, newNode);
-		
-		return root;
+		// Handles nonexistent tree
+	    if (root == null) {
+	        return new BinaryTreeNode(person);
+	    }
+
+	    int currentId = root.getData().getId();
+
+	    // Goes left if the target is smaller than the current, right if larger
+	    if (person.getId() < currentId) {
+	        root.setLeft(add(person, root.getLeft()));
+	    } else if (person.getId() > currentId) {
+	        root.setRight(add(person, root.getRight()));
+	    } else {
+	    	// Handles equal IDs
+	        System.out.println("A person with the ID '" + person.getId() + "' already exists, no changes made");
+	    }
+
+	    return root;
 	}
 	
 	/**
@@ -168,14 +150,14 @@ public interface ResearchRepository {
 	 * Add a Person to all data structures simultaneously.
 	 * Ensure all structures hold the same type of Person (Student / Faculty).
 	 * 
+	 * @param person Person to add into all of the structures
 	 * @param array Array to add to
 	 * @param node Tree root to add to
 	 * @param map HashMap to add to
-	 * @param person Person to add into all of the structures
 	 */
-	public static void addToAll(List<Person> array, BinaryTreeNode node, Person person) { // Add HashMap
-		add(array, person);
-		add(node, person);
+	public static void addToAll(Person person, List<Person> array, BinaryTreeNode node) { // Add HashMap
+		add(person, array);
+		add(person, node);
 		// add(map, person);
 	}
 	
@@ -183,12 +165,12 @@ public interface ResearchRepository {
 	 * Updates a Person's information in the sorted ArrayList.
 	 * If the ID changes, removes and re-inserts to maintain sort order.
 	 * 
-	 * @param array The sorted ArrayList of people
 	 * @param target The current ID of the person to update
+	 * @param array The sorted ArrayList of people
 	 * @param person The Person object containing the updated details
 	 * @return Boolean True if the Person was found and updated, False otherwise
 	 */
-	public static boolean update(List<Person> array, int target, Person person) {
+	public static boolean update(int target, List<Person> array, Person person) {
 		// Handles empty / nonexistent array or person
 		if (array == null || person == null) {
 			return false;
@@ -208,7 +190,7 @@ public interface ResearchRepository {
 				} else {
 					// If ID changed, remove and re-insert to preserve sort
 					array.remove(mid);
-					add(array, person);
+					add(person, array);
 				}
 				return true;
 			} else if (array.get(mid).getId() < target) {
@@ -218,67 +200,57 @@ public interface ResearchRepository {
 			}
 		}
 		
-		return false; // Person not found
+		return false;
 	}
 
 	/**
-	 * Updates a Person's information in the min-heap BinaryTreeNode.
-	 * If the ID changes, removes and re-inserts to maintain the min-heap property.
+	 * Updates a Person's information, if the ID changes, removes and re-inserts to maintain BST sorting.
 	 * 
 	 * @param root The root node of the binary tree
-	 * @param targetId The current ID of the person to update
-	 * @param updatedPerson The Person object containing the updated details
-	 * @return The updated root node of the tree
+	 * @param target The current ID of the person to update
+	 * @param person The Person object containing the updated details
+	 * @return BinaryTreeNode The root node of the updated tree
 	 */
-	public static BinaryTreeNode update(BinaryTreeNode root, int target, Person person) {
-		// Handles empty / nonexistent tree or person
+	public static BinaryTreeNode update(int target, BinaryTreeNode root, Person person) {
+		// Handles nonexistent tree / person
 		if (root == null || person == null) {
-			return root;
-		}
-		
-		// If the ID didn't change, find the node and update its data in place
-		if (target == person.getId()) {
-			Queue<BinaryTreeNode> queue = new LinkedList<>();
-			queue.add(root);
-			
-			while (!queue.isEmpty()) {
-				BinaryTreeNode current = queue.poll();
-				
-				if (current.getData().getId() == target) {
-					current.setData(person);
-					return root;
-				}
-				
-				// Uses min-heap property; if the target ID is less than the current node's ID, go back
-				if (target >= current.getData().getId()) {
-					if (current.getLeft() != null) {
-						queue.add(current.getLeft());
-					}
-					if (current.getRight() != null) {
-						queue.add(current.getRight());
-					}
-				}
-			}
-			return root;
-		} else {
-			// If ID changed, remove old entry and add updated one to keep heap
-			if (findByID(target, root) != null) {
-				root = removeByID(root, target);
-				root = add(root, person);
-			}
-			return root;
-		}
+	        return root;
+	    }
+
+	    // If the target ID and person's ID differ, remove the old node and add the new one
+	    if (target != person.getId()) {
+	        if (findByID(target, root) != null) {
+	            root = removeByID(target, root);
+	            root = add(person, root);
+	        }
+	        return root;
+	    }
+
+	    // If the IDs are the same, update as normal
+	    BinaryTreeNode current = root;
+	    while (current != null) {
+	        if (target == current.getData().getId()) {
+	            current.setData(person);
+	            break;
+	        } else if (target < current.getData().getId()) {
+	            current = current.getLeft();
+	        } else {
+	            current = current.getRight();
+	        }
+	    }
+	    
+	    return root;
 	}
 
 	
 	/**
 	 * Removes a Person by ID from the ArrayList.
 	 * 
+	 * @param target The ID number of the person to remove
 	 * @param array The sorted ArrayList of people
-	 * @param id The ID number of the person to remove
 	 * @return Boolean True if found and removed, False if not found
 	 */
-	public static boolean removeByID(List<Person> array, int target) {
+	public static boolean removeByID(int target, List<Person> array) {
 		// Handles empty / nonexistent array
 		if (array == null || array.isEmpty()) {
 			return false;
@@ -304,15 +276,49 @@ public interface ResearchRepository {
 	}
 
 	/**
-	 * Removes a person by ID from the min-heap BinaryTreeNode and restores heap order.
+	 * Removes a person by ID and restores BST sorting.
 	 * 
+	 * @param target The ID number of the person to remove
 	 * @param root The root node of the binary tree
-	 * @param id The ID number of the person to remove
 	 * @return The updated root node of the tree
 	 */
-	public static BinaryTreeNode removeByID(BinaryTreeNode root, int target) {
-		return root; // Not finished
+	public static BinaryTreeNode removeByID(int target, BinaryTreeNode root) {
+		// Handles nonexistent tree
+		if (root == null) {
+	        return null;
+	    }
+
+		// Recursive call to find the node to remove
+	    if (target < root.getData().getId()) {
+	        root.setLeft(removeByID(target, root.getLeft()));
+	    } else if (target > root.getData().getId()) {
+	        root.setRight(removeByID(target, root.getRight()));
+	    } else {
+	        // If the node has 0 children, remove it
+	    	// If the child has 1 child, replace the node with its child
+	        if (root.getLeft() == null) {
+	            return root.getRight();
+	        } else if (root.getRight() == null) {
+	            return root.getLeft();
+	        }
+
+	        // If the node has 2 children
+	        // Find the leftmost node in the right subtree
+	        BinaryTreeNode successor = root.getRight();
+	        while (successor.getLeft() != null) {
+	            successor = successor.getLeft();
+	        }
+
+	        // Copy the successor's data into the current node
+	        root.setData(successor.getData());
+
+	        // Recursively delete the successor from the right subtree
+	        root.setRight(removeByID(successor.getData().getId(), root.getRight()));
+	    }
+
+	    return root;
 	}
+
 	
 	public static Person getInfo(Boolean isStudent) {
 		Scanner in = new Scanner(System.in);

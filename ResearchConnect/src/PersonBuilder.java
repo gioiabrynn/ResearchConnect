@@ -65,47 +65,49 @@ public class PersonBuilder {
 	}
 	
 	/**
-	 * Creates a binary tree with the heap property using personList.
+	 * Creates a binary search tree.
 	 * 
 	 * @param filePath The .xlsx file path, e.g. "src/PersonData.xlsx"
 	 * @param isStudent 'true' for Students, 'false' for Faculty
-	 * @return BTreeNode The root node of the binary tree, or null if empty.
+	 * @return BinaryTreeNode The root node of the binary tree, or null if empty.
 	 * @throws EncryptedDocumentException
 	 * @throws IOException
 	 */
 	public BinaryTreeNode PersonTree(String filePath, boolean isStudent) throws EncryptedDocumentException, IOException {
-		// Calls PersonList to make a list of all students automatically sorted by ID
-		List<Person> personList = PersonList(filePath, isStudent);
-		
-		if (personList.isEmpty()) {
-			return null;
-		}
-		
-		// Create a list of nodes to link parents and children in level-order
-		List<BinaryTreeNode> nodeBuffer = new ArrayList<>();
-		for (Person person : personList) {
-			nodeBuffer.add(new BinaryTreeNode(person));
-		}
-		
-		// Link the nodes to form the tree from left to right per layer
-		int size = nodeBuffer.size();
-		for (int i = 0; i < size; i++) {
-			BinaryTreeNode parent = nodeBuffer.get(i);
-			
-			int leftIndex = 2 * i + 1;
-			int rightIndex = 2 * i + 2;
-			
-			if (leftIndex < size) {
-				parent.setLeft(nodeBuffer.get(leftIndex));
-			}
-			
-			if (rightIndex < size) {
-				parent.setRight(nodeBuffer.get(rightIndex));
-			}
-		}
-		
-		// The root of the tree is the first element, which has the lowest ID
-		return nodeBuffer.get(0);
+	    // Calls PersonList to make a list of all students automatically sorted by ID
+	    List<Person> personList = PersonList(filePath, isStudent);
+	    
+	    if (personList == null || personList.isEmpty()) {
+	        return null;
+	    }
+	    
+	    return balancedBST(personList, 0, personList.size() - 1);
 	}
+
+	/**
+	 * Makes a balanced binary search tree using recursion
+	 * 
+	 * @param personList A list of people sorted in ascending order by ID
+	 * @param left The leftmost point of the list
+	 * @param right The rightmost point of the list
+	 * @return BinaryTreeNode The root node of the binary search tree
+	 */
+	private BinaryTreeNode balancedBST(List<Person> personList, int left, int right) {
+	    // No elements left in this recusrive section
+	    if (left > right) {
+	        return null;
+	    }
+	    
+	    // Pick the middle Person to stay balanced
+	    int mid = left + (right - left) / 2;
+	    BinaryTreeNode root = new BinaryTreeNode(personList.get(mid));
+	    
+	    // Recursively attach smaller IDs to the left and larger IDs to the right
+	    root.setLeft(balancedBST(personList, left, mid - 1));
+	    root.setRight(balancedBST(personList, mid + 1, right));
+	    
+	    return root;
+	}
+
 
 }

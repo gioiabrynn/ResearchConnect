@@ -17,22 +17,29 @@ public class BinaryTreeNode {
         this.data = data;
     }
     
-    public static void PrintTree(BinaryTreeNode t) {
-    	Queue<BinaryTreeNode> node = new LinkedList<>();
-    	node.add(t);
-    	
-    	while (!node.isEmpty()) {
-    		BinaryTreeNode n = node.poll();
-    		System.out.println(n);
-    		
-    		if (n.getLeft() != null) {
-    			node.add(n.getLeft());
-    		}
-    		
-    		if (n.getRight() != null) {
-    			node.add(n.getRight());
-    		}
-    	}
+    /** Recursively prints the full tree in ascending ID order
+     * 
+     * @param t The root of the tree to print
+     * @param verbose 'true' to print full data for each person, 'false' to print only ID and Name
+     */
+    public static void printTree(BinaryTreeNode t, boolean verbose) {
+	    if (t == null) {
+	        return;
+	    }
+
+	    // Go to smallest ID first
+	    printTree(t.getLeft(), verbose);
+
+	    // Prints the current person
+	    if (verbose) {
+	    	System.out.println(t.getData());
+	    } else {
+	    	System.out.println(t.getData().getId() + ", " + t.getData().getName());
+	    }
+	    
+
+	    // Goes to the right, from the leftmost node
+	    printTree(t.getRight(), verbose);
     }
     
     /**
@@ -42,37 +49,7 @@ public class BinaryTreeNode {
 		Person temp = parent.getData();
 		parent.setData(child.getData());
 		child.setData(temp);
-	}
-	
-	/**
-	 * Goes down to target node, swaps data on the way back up.
-	 */
-	public static boolean restoreHeapUp(BinaryTreeNode current, BinaryTreeNode target) {
-		if (current == null) {
-			return false;
-		}
-		if (current == target) {
-			return true;
-		}
-		
-		// Check if target is in the left or right subtree
-		if (restoreHeapUp(current.getLeft(), target)) {
-			if (current.getLeft().getData().getId() < current.getData().getId()) {
-				swapPersonData(current, current.getLeft());
-			}
-			return true;
-		}
-		
-		if (restoreHeapUp(current.getRight(), target)) {
-			if (current.getRight().getData().getId() < current.getData().getId()) {
-				swapPersonData(current, current.getRight());
-			}
-			return true;
-		}
-		
-		return false;
-	}
-    
+	}    
 
     // Getters
     public Person getData() {return data;}
