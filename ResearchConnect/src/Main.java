@@ -11,7 +11,7 @@ public class Main {
 		List<Person> studentList = builder.PersonList("src/StudentData.xlsx", true);
 		List<Person> facultyList = builder.PersonList("src/FacultyData.xlsx", false);
 		
-		BinaryTreeNode student = tree.PersonTree("src/StudentData.xlsx", true);
-		BinaryTreeNode faculty = tree.PersonTree("src/FacultyData.xlsx", true);
+		Node student = tree.PersonTree("src/StudentData.xlsx", true);
+		Node faculty = tree.PersonTree("src/FacultyData.xlsx", true);
 	}
 }

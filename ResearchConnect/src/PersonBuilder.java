@@ -69,11 +69,11 @@ public class PersonBuilder {
 	 * 
 	 * @param filePath The .xlsx file path, e.g. "src/PersonData.xlsx"
 	 * @param isStudent 'true' for Students, 'false' for Faculty
-	 * @return BinaryTreeNode The root node of the binary tree, or null if empty.
+	 * @return Node The root node of the binary tree, or null if empty.
 	 * @throws EncryptedDocumentException
 	 * @throws IOException
 	 */
-	public BinaryTreeNode PersonTree(String filePath, boolean isStudent) throws EncryptedDocumentException, IOException {
+	public Node PersonTree(String filePath, boolean isStudent) throws EncryptedDocumentException, IOException {
 	    // Calls PersonList to make a list of all students automatically sorted by ID
 	    List<Person> personList = PersonList(filePath, isStudent);
 	    
@@ -90,9 +90,9 @@ public class PersonBuilder {
 	 * @param personList A list of people sorted in ascending order by ID
 	 * @param left The leftmost point of the list
 	 * @param right The rightmost point of the list
-	 * @return BinaryTreeNode The root node of the binary search tree
+	 * @return Node The root node of the binary search tree
 	 */
-	private BinaryTreeNode balancedBST(List<Person> personList, int left, int right) {
+	private Node balancedBST(List<Person> personList, int left, int right) {
 	    // No elements left in this recusrive section
 	    if (left > right) {
 	        return null;
@@ -100,7 +100,7 @@ public class PersonBuilder {
 	    
 	    // Pick the middle Person to stay balanced
 	    int mid = left + (right - left) / 2;
-	    BinaryTreeNode root = new BinaryTreeNode(personList.get(mid));
+	    Node root = new Node(personList.get(mid));
 	    
 	    // Recursively attach smaller IDs to the left and larger IDs to the right
 	    root.setLeft(balancedBST(personList, left, mid - 1));

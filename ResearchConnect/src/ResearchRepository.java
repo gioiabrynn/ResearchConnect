@@ -40,8 +40,8 @@ public interface ResearchRepository {
 	 * @param root The root node of the tree to search through
 	 * @return Person The person with the desired ID
 	 */
-	public static Person findByID(int target, BinaryTreeNode root) {
-		BinaryTreeNode current = root;
+	public static Person findByID(int target, Node root) {
+		Node current = root;
 
 	    while (current != null) {
 	        if (target == current.getData().getId()) {
@@ -110,9 +110,9 @@ public interface ResearchRepository {
 	 * 
 	 * @param person The new Person object to be added
 	 * @param root The root node of the binary tree
-	 * @return BinaryTreeNode The root node of the updated tree
+	 * @return Node The root node of the updated tree
 	 */
-	public static BinaryTreeNode add(Person person, BinaryTreeNode root) {
+	public static Node add(Person person, Node root) {
 		// Handles nonexistent person
 		if (person == null) {
 	        return root;
@@ -120,7 +120,7 @@ public interface ResearchRepository {
 		
 		// Handles nonexistent tree
 	    if (root == null) {
-	        return new BinaryTreeNode(person);
+	        return new Node(person);
 	    }
 
 	    int currentId = root.getData().getId();
@@ -155,7 +155,7 @@ public interface ResearchRepository {
 	 * @param node Tree root to add to
 	 * @param map HashMap to add to
 	 */
-	public static void addToAll(Person person, List<Person> array, BinaryTreeNode node) { // Add HashMap
+	public static void addToAll(Person person, List<Person> array, Node node) { // Add HashMap
 		add(person, array);
 		add(person, node);
 		// add(map, person);
@@ -209,9 +209,9 @@ public interface ResearchRepository {
 	 * @param root The root node of the binary tree
 	 * @param target The current ID of the person to update
 	 * @param person The Person object containing the updated details
-	 * @return BinaryTreeNode The root node of the updated tree
+	 * @return Node The root node of the updated tree
 	 */
-	public static BinaryTreeNode update(int target, BinaryTreeNode root, Person person) {
+	public static Node update(int target, Node root, Person person) {
 		// Handles nonexistent tree / person
 		if (root == null || person == null) {
 	        return root;
@@ -227,7 +227,7 @@ public interface ResearchRepository {
 	    }
 
 	    // If the IDs are the same, update as normal
-	    BinaryTreeNode current = root;
+	    Node current = root;
 	    while (current != null) {
 	        if (target == current.getData().getId()) {
 	            current.setData(person);
@@ -250,7 +250,7 @@ public interface ResearchRepository {
 	 * @param array The sorted ArrayList of people
 	 * @return Boolean True if found and removed, False if not found
 	 */
-	public static boolean removeByID(int target, List<Person> array) {
+	public static boolean Node(int target, List<Person> array) {
 		// Handles empty / nonexistent array
 		if (array == null || array.isEmpty()) {
 			return false;
@@ -282,7 +282,7 @@ public interface ResearchRepository {
 	 * @param root The root node of the binary tree
 	 * @return The updated root node of the tree
 	 */
-	public static BinaryTreeNode removeByID(int target, BinaryTreeNode root) {
+	public static Node removeByID(int target, Node root) {
 		// Handles nonexistent tree
 		if (root == null) {
 	        return null;
@@ -304,7 +304,7 @@ public interface ResearchRepository {
 
 	        // If the node has 2 children
 	        // Find the leftmost node in the right subtree
-	        BinaryTreeNode successor = root.getRight();
+	        Node successor = root.getRight();
 	        while (successor.getLeft() != null) {
 	            successor = successor.getLeft();
 	        }

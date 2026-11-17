@@ -6,14 +6,14 @@ import java.util.Queue;
  * @author Sidney Patterson
  * @version 11/9/2026
  */
-public class BinaryTreeNode {
+public class Node {
 	// Node with data and two pointers to the left and right children
     private Person data;
-    private BinaryTreeNode left;
-    private BinaryTreeNode right;
+    private Node left;
+    private Node right;
     
     // Constructor
-    public BinaryTreeNode(Person data) {
+    public Node(Person data) {
         this.data = data;
     }
     
@@ -22,7 +22,7 @@ public class BinaryTreeNode {
      * @param t The root of the tree to print
      * @param verbose 'true' to print full data for each person, 'false' to print only ID and Name
      */
-    public static void printTree(BinaryTreeNode t, boolean verbose) {
+    public static void printTree(Node t, boolean verbose) {
 	    if (t == null) {
 	        return;
 	    }
@@ -45,7 +45,7 @@ public class BinaryTreeNode {
     /**
 	 * Helper method to swap the Person data stored inside two nodes.
 	 */
-	public static void swapPersonData(BinaryTreeNode parent, BinaryTreeNode child) {
+	public static void swapPersonData(Node parent, Node child) {
 		Person temp = parent.getData();
 		parent.setData(child.getData());
 		child.setData(temp);
@@ -53,14 +53,14 @@ public class BinaryTreeNode {
 
     // Getters
     public Person getData() {return data;}
-    public BinaryTreeNode getLeft() {return left;}
-    public BinaryTreeNode getRight() {return right;}
+    public Node getLeft() {return left;}
+    public Node getRight() {return right;}
     
     
     // Setters
     public void setData(Person data) {this.data = data;}
-    public void setLeft(BinaryTreeNode left) {this.left = left;}
-    public void setRight(BinaryTreeNode right) {this.right = right;}
+    public void setLeft(Node left) {this.left = left;}
+    public void setRight(Node right) {this.right = right;}
     
     @Override
 	public String toString() {
