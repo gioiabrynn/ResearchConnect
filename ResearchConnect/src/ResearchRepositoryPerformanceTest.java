@@ -1,3 +1,4 @@
+import java.util.*;
 /**
  * This class measures the performance of the algorithms used in Phase 3 of the DSA1 semester-long project.
  * 
@@ -16,14 +17,14 @@ public class ResearchRepositoryPerformanceTest
 			double start = System.currentTimeMillis();
 			for (int j = 0; j < reps; j++) 
 			{
-				// algorithm's object goes here
+				List<Person> p = new ArrayList<Person>();
 				for (int k = 0; k < sizes[i]; k++) 
 				{
-					// ?.add(k);
+					// p.add(k);
 				}
-				// ?.resetStepCounter();
-				// ?.indexOf(-1);
-				// totalSteps += ?.getStepCounter();
+				// p.resetStepCounter();
+				// p.indexOf(-1);
+				// totalSteps += p.getStepCounter();
 			}
 			double stop = System.currentTimeMillis();
 			System.out.println("" + sizes[i] + ", " + totalSteps/reps + ", " + (stop - start)/reps);
