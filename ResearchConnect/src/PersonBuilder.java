@@ -109,5 +109,17 @@ public class PersonBuilder {
 	    return root;
 	}
 
+	public HashMap PersonMap(String filePath, boolean isStudent) throws EncryptedDocumentException, IOException {
+		// Calls PersonList to make a list of all students automatically sorted by ID
+		List<Person> personList = PersonList(filePath, isStudent);
+		
+		HashMap map = new HashMap();
+		
+		for (Person person : personList) {
+			map.add(person);
+		}
+		
+		return map;
+	}
 
 }

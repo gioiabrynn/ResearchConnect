@@ -41,22 +41,10 @@ public class HashMap {
 	        Person person = people.get(id);
 	
 	        if (verbose) {
-	
-	            System.out.println(
-	                person.getId() + ", " +
-	                person.getFirst() + " " +
-	                person.getLast() +
-	                "\nResearch Interest: " + person.getInterest() +
-	                "\nResearch Keywords: " + person.getKeywords() +
-	                "\nAvailability: " + person.getAvailability()
-	            );
-	
+	            System.out.println(person);
 	        } 
 	        else {
-	
-	            System.out.println(
-	                person.getId() + ", " + person.getName()
-	            );
+	            System.out.println(person.getId() + ", " + person.getName());
 	        }
 	    }
 	}

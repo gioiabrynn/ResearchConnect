@@ -6,12 +6,14 @@ import org.apache.poi.EncryptedDocumentException;
 public class Main {
 	public static void main(String args[]) throws EncryptedDocumentException, IOException {
 		PersonBuilder builder = new PersonBuilder();
-		PersonBuilder tree = new PersonBuilder();
 		
 		List<Person> studentList = builder.PersonList("src/StudentData.xlsx", true);
 		List<Person> facultyList = builder.PersonList("src/FacultyData.xlsx", false);
 		
-		Node student = tree.PersonTree("src/StudentData.xlsx", true);
-		Node faculty = tree.PersonTree("src/FacultyData.xlsx", true);
+		Node studentTree = builder.PersonTree("src/StudentData.xlsx", true);
+		Node facultyTree = builder.PersonTree("src/FacultyData.xlsx", true);
+		
+		HashMap studentMap = builder.PersonMap("src/StudentData.xlsx", true);
+		HashMap facultyMap = builder.PersonMap("src/FacultyData.xlsx", true);
 	}
 }
