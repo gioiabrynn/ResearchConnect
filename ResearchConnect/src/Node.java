@@ -1,5 +1,4 @@
-import java.util.LinkedList;
-import java.util.Queue;
+import java.util.Stack;
 
 /**
  * Supporting class for the Binary Tree data structure
@@ -12,36 +11,64 @@ public class Node {
     private Node left;
     private Node right;
     
+    // Tracks the number of steps performed
+    private static long stepCounter = 0;
+    
     // Constructor
     public Node(Person data) {
         this.data = data;
     }
     
-    /** Recursively prints the full tree in ascending ID order
-     * 
-     * @param t The root of the tree to print
-     * @param verbose 'true' to print full data for each person, 'false' to print only ID and Name
+    /**
+     * Resets the step counter.
      */
-    public static void printTree(Node t, boolean verbose) {
-	    if (t == null) {
-	        return;
-	    }
-
-	    // Go to smallest ID first
-	    printTree(t.getLeft(), verbose);
-
-	    // Prints the current person
-	    if (verbose) {
-	    	System.out.println(t.getData());
-	    } else {
-	    	System.out.println(t.getData().getId() + ", " + t.getData().getName());
-	    }
-	    
-
-	    // Goes to the right, from the leftmost node
-	    printTree(t.getRight(), verbose);
+    public static void resetStepCounter() {
+        stepCounter = 0;
     }
     
+    /**
+     * Returns the current step count.
+     *
+     * @return Number of steps performed
+     */
+    public static long getStepCounter() {
+        return stepCounter;
+    }
+    
+    /**
+     * Prints the tree in ascending ID order without recursion.
+     */
+    public static void printTree(Node root, boolean verbose) {
+        Stack<Node> stack = new Stack<>();
+        Node current = root;
+
+        while (current != null || !stack.isEmpty()) {
+
+            // Traverse left subtree
+            while (current != null) {
+                stack.push(current);
+                current = current.getLeft();
+            }
+
+            // Process the next node
+            current = stack.pop();
+            stepCounter++;
+
+            if (verbose) {
+                System.out.println(current.getData());
+            } else {
+                System.out.println(
+                    current.getData().getId() + ", " +
+                    current.getData().getName()
+                );
+            }
+
+            // Traverse right subtree
+            current = current.getRight();
+        }
+    }
+
+    /**
     /**
 	 * Finds a person by ID number using a loop.
 	 * 
@@ -53,6 +80,7 @@ public class Node {
 		Node current = root;
 
 	    while (current != null) {
+	    	stepCounter++;
 	        if (target == current.getData().getId()) {
 	            return current.getData(); // Target ID matches current node's, return the node
 	        } else if (target < current.getData().getId()) {
@@ -66,37 +94,55 @@ public class Node {
 	}
 	
 	/**
-	 * Inserts a new Person into the tree.
+	 * Inserts a person into the tree using iteration.
 	 * 
 	 * @param person The new Person object to be added
 	 * @param root The root node of the binary tree
 	 * @return Node The root node of the updated tree
 	 */
-	public static Node add(Person person, Node root) {
-		// Handles nonexistent person
-		if (person == null) {
-	        return root;
-	    }
-		
-		// Handles nonexistent tree
-	    if (root == null) {
-	        return new Node(person);
-	    }
+    public static Node add(Person person, Node root) {
+        stepCounter++;
 
-	    int currentId = root.getData().getId();
+        if (person == null) {
+            return root;
+        }
 
-	    // Goes left if the target is smaller than the current, right if larger
-	    if (person.getId() < currentId) {
-	        root.setLeft(add(person, root.getLeft()));
-	    } else if (person.getId() > currentId) {
-	        root.setRight(add(person, root.getRight()));
-	    } else {
-	    	// Handles equal IDs
-	        System.out.println("A person with the ID '" + person.getId() + "' already exists, no changes made");
-	    }
+        if (root == null) {
+            return new Node(person);
+        }
 
-	    return root;
-	}
+        Node current = root;
+        Node parent = null;
+
+        while (current != null) {
+            stepCounter++;
+            parent = current;
+
+            int currentId = current.getData().getId();
+
+            if (person.getId() < currentId) {
+                current = current.getLeft();
+            } else if (person.getId() > currentId) {
+                current = current.getRight();
+            } else {
+                System.out.println(
+                    "A person with the ID '" + person.getId()
+                    + "' already exists, no changes made"
+                );
+                return root;
+            }
+        }
+
+        Node newNode = new Node(person);
+
+        if (person.getId() < parent.getData().getId()) {
+            parent.setLeft(newNode);
+        } else {
+            parent.setRight(newNode);
+        }
+
+        return root;
+    }
 	
 	/**
 	 * Updates a Person's information, if the ID changes, removes and re-inserts to maintain BST sorting.
@@ -124,6 +170,7 @@ public class Node {
 	    // If the IDs are the same, update as normal
 	    Node current = root;
 	    while (current != null) {
+	    	stepCounter++;
 	        if (target == current.getData().getId()) {
 	            current.setData(person);
 	            break;
@@ -138,48 +185,88 @@ public class Node {
 	}
 	
 	/**
-	 * Removes a person by ID and restores BST sorting.
+	 * Removes a person by ID using iteration and restores BST sorting.
 	 * 
 	 * @param target The ID number of the person to remove
 	 * @param root The root node of the binary tree
 	 * @return The updated root node of the tree
 	 */
-	public static Node remove(int target, Node root) {
-		// Handles nonexistent tree
-		if (root == null) {
-	        return null;
-	    }
+	/**
+     * 
+     */
+    public static Node remove(int target, Node root) {
+        Node current = root;
+        Node parent = null;
 
-		// Recursive call to find the node to remove
-	    if (target < root.getData().getId()) {
-	        root.setLeft(remove(target, root.getLeft()));
-	    } else if (target > root.getData().getId()) {
-	        root.setRight(remove(target, root.getRight()));
-	    } else {
-	        // If the node has 0 children, remove it
-	    	// If the child has 1 child, replace the node with its child
-	        if (root.getLeft() == null) {
-	            return root.getRight();
-	        } else if (root.getRight() == null) {
-	            return root.getLeft();
-	        }
+        // Find the node to remove
+        while (current != null) {
+            stepCounter++;
 
-	        // If the node has 2 children
-	        // Find the leftmost node in the right subtree
-	        Node successor = root.getRight();
-	        while (successor.getLeft() != null) {
-	            successor = successor.getLeft();
-	        }
+            int currentId = current.getData().getId();
 
-	        // Copy the successor's data into the current node
-	        root.setData(successor.getData());
+            if (target == currentId) {
+                break;
+            }
 
-	        // Recursively delete the successor from the right subtree
-	        root.setRight(remove(successor.getData().getId(), root.getRight()));
-	    }
+            parent = current;
 
-	    return root;
-	}
+            if (target < currentId) {
+                current = current.getLeft();
+            } 
+            else {
+                current = current.getRight();
+            }
+        }
+
+        // Target not found
+        if (current == null) {
+            return root;
+        }
+
+        // If the node has two children, find its in order successor
+        if (current.getLeft() != null && current.getRight() != null) {
+            Node successorParent = current;
+            Node successor = current.getRight();
+
+            while (successor.getLeft() != null) {
+                stepCounter++;
+                successorParent = successor;
+                successor = successor.getLeft();
+            }
+
+            // Copy successor's data into the node being removed
+            current.setData(successor.getData());
+
+            // Remove the successor instead
+            parent = successorParent;
+            current = successor;
+        }
+
+        // At this point, current has at most one child
+        Node child;
+
+        if (current.getLeft() != null) {
+            child = current.getLeft();
+        } 
+        else {
+            child = current.getRight();
+        }
+
+        // Removing the root
+        if (parent == null) {
+            return child;
+        }
+
+        // Connect the parent to the remaining child
+        if (parent.getLeft() == current) {
+            parent.setLeft(child);
+        } 
+        else {
+            parent.setRight(child);
+        }
+
+        return root;
+    }
     
     /**
 	 * Helper method to swap the Person data stored inside two nodes.
