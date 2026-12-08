@@ -21,6 +21,11 @@ public class Student extends Person {
 
     // Getters
     public String getMajor() {return major;}
+    
+    // Setters
+    public void setMajor(String major) {
+        this.major = major == null ? "" : major.trim();
+    }
 
     // Custom toString() method
     @Override

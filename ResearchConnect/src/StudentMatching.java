@@ -83,8 +83,7 @@ public final class StudentMatching {
         }
 
         // A student can only be paired with faculty in the student's major/department.
-        if (!normalize(student.getMajor()).equals(normalize(faculty.getDepartment()))
-                || normalize(student.getMajor()).isEmpty()) {
+        if (!departmentsMatch(student.getMajor(), faculty.getDepartment())) {
             return null;
         }
 
@@ -106,6 +105,34 @@ public final class StudentMatching {
         }
 
         return new MatchResult(faculty, score, shared);
+    }
+    
+    
+    //Checks whether either value is null.
+    //Removes the degree suffix from the student's major.
+    //Compares the remaining major with the faculty department.
+    //@return true when the two names match.
+    private static boolean departmentsMatch(String majorName, String departmentName) {
+
+        if (majorName == null || departmentName == null) {
+            return false;
+        }
+
+        String major = majorName.trim();
+
+        int degreeSuffix = major.lastIndexOf(',');
+
+        if (degreeSuffix >= 0) {
+            major = major.substring(0, degreeSuffix);
+        }
+
+        return canonicalDepartment(major).equals(canonicalDepartment(departmentName));
+    }
+    
+    //normalizes department names by removing punctuation and 
+    //spaces after applying the existing normalize() method.
+    private static String canonicalDepartment(String value) {
+        return normalize(value).replaceAll("[^a-z0-9]", "");
     }
 
     private static Set<String> commonKeywords(List<String> first, List<String> second) {

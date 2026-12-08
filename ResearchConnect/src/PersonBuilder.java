@@ -1,10 +1,13 @@
-import java.util.*;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
-
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import org.apache.poi.EncryptedDocumentException;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -16,6 +19,9 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
  * Builds Student and Faculty objects from a .xlsx file
  */
 public class PersonBuilder {
+	//formatter allows the application to read cell values as text more consistently
+	private final DataFormatter formatter = new DataFormatter(Locale.US);
+	
 	// TODO: Add Binary Tree and HashMap
 	
 	/**
@@ -30,39 +36,80 @@ public class PersonBuilder {
 		List<Person> personList = new ArrayList<>();
 		
 		// Opens file
-		FileInputStream stream = new FileInputStream(new File(filePath));
-		Workbook wb = WorkbookFactory.create(stream);
-		Sheet sheet = wb.getSheetAt(0);
-		
-		// Loop through all rows of the sheet
-		for (int i = 1; i <= sheet.getLastRowNum(); i++) {
-			Row row = sheet.getRow(i);
-			
-			if (row.getCell(0) != null) {
-				// Most fields are shared, major / department are on the same column.
-				int id = (int) row.getCell(0).getNumericCellValue();
-				String first = row.getCell(1).getStringCellValue();
-				String last = row.getCell(2).getStringCellValue();
-				String program = row.getCell(3).getStringCellValue(); // Major or Department
-				String interest = row.getCell(4).getStringCellValue();
-				ArrayList<String> keywords = new ArrayList<>(Arrays.asList(row.getCell(5).getStringCellValue().split(", ")));
-				String start = row.getCell(6).getLocalDateTimeCellValue().format(DateTimeFormatter.ofPattern("HH:mm"));
-				String end = row.getCell(7).getLocalDateTimeCellValue().format(DateTimeFormatter.ofPattern("HH:mm"));
-				
-				// Adds a Student or Faculty member depending on input
-				if (isStudent) {
-					personList.add(new Student(id, first, last, program, interest, keywords, start, end));
-				} else {
-					personList.add(new Faculty(id, first, last, program, interest, keywords, start, end));
-				}
-			}
+		// Check to verify that the Excel file exists
+		//
+		File file = new File(filePath);
+
+		if (!file.isFile()) {
+		    throw new IOException("Could not find data file: " + file.getPath());
 		}
+
+		try (FileInputStream stream = new FileInputStream(file);
+		     Workbook wb = WorkbookFactory.create(stream)) {
+
+		    Sheet sheet = wb.getSheetAt(0);
 		
-		wb.close();
-		stream.close();
-		
-		return personList;
+			// Loop through all rows of the sheet
+		    for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null || row.getCell(0) == null) {
+                    continue;
+                }
+
+                try {
+                    int id = (int) row.getCell(0).getNumericCellValue();
+                    String first = cellText(row.getCell(1));
+                    String last = cellText(row.getCell(2));
+                    String program = cellText(row.getCell(3));
+                    String interest = cellText(row.getCell(4));
+                    ArrayList<String> keywords = parseKeywords(cellText(row.getCell(5)));
+                    String start = cellTime(row.getCell(6));
+                    String end = cellTime(row.getCell(7));
+					// Adds a Student or Faculty member depending on input
+                    if (isStudent) {
+                        personList.add(new Student(id, first, last, program,
+                                interest, keywords, start, end));
+                    } else {
+                        personList.add(new Faculty(id, first, last, program,
+                                interest, keywords, start, end));
+                    }
+                } catch (RuntimeException ex) {
+                    throw new IOException("Invalid data in row " + (i + 1)
+                            + " of " + file.getName() + ": " + ex.getMessage(), ex);
+                }
+            }
+        }
+        return personList;
 	}
+	
+    private String cellText(Cell cell) {
+        return cell == null ? "" : formatter.formatCellValue(cell).trim();
+    }
+
+    private String cellTime(Cell cell) {
+        if (cell == null) {
+            return "";
+        }
+        if (cell.getCellType() == org.apache.poi.ss.usermodel.CellType.NUMERIC
+                && org.apache.poi.ss.usermodel.DateUtil.isCellDateFormatted(cell)) {
+            return cell.getLocalDateTimeCellValue()
+                    .format(DateTimeFormatter.ofPattern("HH:mm"));
+        }
+        return cellText(cell);
+    }
+
+    private ArrayList<String> parseKeywords(String value) {
+        ArrayList<String> keywords = new ArrayList<String>();
+        if (value == null || value.trim().isEmpty()) {
+            return keywords;
+        }
+        for (String keyword : value.split(",")) {
+            if (!keyword.trim().isEmpty()) {
+                keywords.add(keyword.trim());
+            }
+        }
+        return keywords;
+    }
 	
 	/**
 	 * Creates a binary search tree.
@@ -75,13 +122,9 @@ public class PersonBuilder {
 	 */
 	public Node PersonTree(String filePath, boolean isStudent) throws EncryptedDocumentException, IOException {
 	    // Calls PersonList to make a list of all students automatically sorted by ID
-	    List<Person> personList = PersonList(filePath, isStudent);
-	    
-	    if (personList == null || personList.isEmpty()) {
-	        return null;
-	    }
-	    
-	    return balancedBST(personList, 0, personList.size() - 1);
+		List<Person> people = PersonList(filePath, isStudent);
+        people.sort((a, b) -> Integer.compare(a.getId(), b.getId()));
+        return balancedBST(people, 0, people.size() - 1);
 	}
 
 	/**
@@ -102,24 +145,27 @@ public class PersonBuilder {
 	    int mid = left + (right - left) / 2;
 	    Node root = new Node(personList.get(mid));
 	    
-	    // Recursively attach smaller IDs to the left and larger IDs to the right
 	    root.setLeft(balancedBST(personList, left, mid - 1));
-	    root.setRight(balancedBST(personList, mid + 1, right));
+        root.setRight(balancedBST(personList, mid + 1, right));
 	    
 	    return root;
 	}
 
+	/**
+     * Creates a hash map containing the selected records.
+     *
+     * @param filePath path to the Excel workbook
+     * @param isStudent true to create students, false for faculty
+     * @return populated custom HashMap
+     * @throws EncryptedDocumentException if the workbook is encrypted
+     * @throws IOException if the file cannot be read
+     */
 	public HashMap PersonMap(String filePath, boolean isStudent) throws EncryptedDocumentException, IOException {
-		// Calls PersonList to make a list of all students automatically sorted by ID
-		List<Person> personList = PersonList(filePath, isStudent);
-		
-		HashMap map = new HashMap();
-		
-		for (Person person : personList) {
-			map.add(person);
-		}
-		
-		return map;
+				HashMap map = new HashMap();
+        for (Person person : PersonList(filePath, isStudent)) {
+            map.add(person);
+        }
+        return map;
 	}
 
 }
