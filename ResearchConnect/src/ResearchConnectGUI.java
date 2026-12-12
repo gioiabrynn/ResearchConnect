@@ -14,6 +14,10 @@ public class ResearchConnectGUI extends JFrame {
     };
     private final JTable results = new JTable(resultsModel);
     private final JLabel status = new JLabel(" Ready");
+    private Node studentTree;
+    private Node facultyTree;
+    private HashMap studentIndex = new HashMap();
+    private HashMap facultyIndex = new HashMap();
 
     private final JTextField studentId = new JTextField(8);
     private final JTextField studentFirst = new JTextField(10);
@@ -51,10 +55,12 @@ public class ResearchConnectGUI extends JFrame {
                 if (p instanceof Student) students.add((Student)p);
             for (Person p : builder.PersonList("src/FacultyData.xlsx", false))
                 if (p instanceof Faculty) faculty.add((Faculty)p);
+            rebuildIndexes();
             status.setText(" Loaded " + students.size() + " students and " + faculty.size() + " faculty members");
         } catch (Exception ex) {
             status.setText(" Excel data not loaded. You can still add records. (" + ex.getMessage() + ")");
         }
+        rebuildIndexes();
     }
 
     private void buildInterface() {
@@ -185,10 +191,111 @@ public class ResearchConnectGUI extends JFrame {
         stats.addActionListener(e -> showStats());
         JButton clear = new JButton("Clear results");
         clear.addActionListener(e -> resultsModel.setRowCount(0));
+        JButton addStudentAdmin = new JButton("Add student");
+        addStudentAdmin.addActionListener(e -> adminAddStudent());
+        JButton addFacultyAdmin = new JButton("Add faculty");
+        addFacultyAdmin.addActionListener(e -> adminAddFaculty());
+        JButton advancedSearch = new JButton("Search by name / department / research");
+        advancedSearch.addActionListener(e -> advancedSearch());
+        JButton delete = new JButton("Delete record by ID");
+        delete.addActionListener(e -> deleteRecord());
+        JButton save = new JButton("Save records to Excel");
+        save.addActionListener(e -> saveRecords());
         actions.add(listStudents); actions.add(listFaculty); actions.add(search);
         actions.add(simulation); actions.add(stats); actions.add(clear);
+        actions.add(addStudentAdmin); actions.add(addFacultyAdmin);
+        actions.add(advancedSearch); actions.add(delete); actions.add(save);
         panel.add(actions, BorderLayout.CENTER);
         return panel;
+    }
+
+    private void adminAddStudent() {
+        JTextField id = new JTextField(8), first = new JTextField(12), last = new JTextField(12);
+        JTextField major = new JTextField(12), interest = new JTextField(16), keywords = new JTextField(18);
+        JTextField start = new JTextField("9:00 AM", 8), end = new JTextField("12:00 PM", 8);
+        JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
+        String[] labels = {"ID", "First name", "Last name", "Major", "Research interest", "Keywords", "Availability start", "Availability end"};
+        JTextField[] fields = {id, first, last, major, interest, keywords, start, end};
+        for (int i = 0; i < fields.length; i++) { form.add(new JLabel(labels[i])); form.add(fields[i]); }
+        if (JOptionPane.showConfirmDialog(this, form, "Add student", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+            studentId.setText(id.getText()); studentFirst.setText(first.getText()); studentLast.setText(last.getText());
+            studentMajor.setText(major.getText()); studentInterest.setText(interest.getText()); studentKeywords.setText(keywords.getText());
+            studentStart.setText(start.getText()); studentEnd.setText(end.getText()); addStudent();
+        }
+    }
+
+    private void adminAddFaculty() {
+        JTextField id = new JTextField(8), first = new JTextField(12), last = new JTextField(12);
+        JTextField department = new JTextField(12), interest = new JTextField(16), keywords = new JTextField(18);
+        JTextField start = new JTextField("9:00 AM", 8), end = new JTextField("12:00 PM", 8);
+        JPanel form = new JPanel(new GridLayout(0, 2, 6, 6));
+        String[] labels = {"ID", "First name", "Last name", "Department", "Research interest", "Keywords", "Availability start", "Availability end"};
+        JTextField[] fields = {id, first, last, department, interest, keywords, start, end};
+        for (int i = 0; i < fields.length; i++) { form.add(new JLabel(labels[i])); form.add(fields[i]); }
+        if (JOptionPane.showConfirmDialog(this, form, "Add faculty", JOptionPane.OK_CANCEL_OPTION) == JOptionPane.OK_OPTION) {
+            facultyId.setText(id.getText()); facultyFirst.setText(first.getText()); facultyLast.setText(last.getText());
+            facultyDepartment.setText(department.getText()); facultyInterest.setText(interest.getText()); facultyKeywords.setText(keywords.getText());
+            facultyStart.setText(start.getText()); facultyEnd.setText(end.getText()); addFaculty();
+        }
+    }
+
+    private void advancedSearch() {
+        String query = JOptionPane.showInputDialog(this, "Search name, department / major, or research interest / keyword:");
+        if (query == null || query.trim().isEmpty()) return;
+        String term = query.trim().toLowerCase(Locale.ROOT);
+        clearResults();
+        int found = 0;
+        for (Student student : students) {
+            if (contains(student.getName(), term) || contains(student.getMajor(), term)
+                    || contains(student.getInterest(), term) || containsKeywords(student.getKeywords(), term)) {
+                addResult("Student", student.getId(), student.getName(), student.getMajor(), student.getInterest(), "-", student.getAvailability()); found++;
+            }
+        }
+        for (Faculty member : faculty) {
+            if (contains(member.getName(), term) || contains(member.getDepartment(), term)
+                    || contains(member.getInterest(), term) || containsKeywords(member.getKeywords(), term)) {
+                addResult("Faculty", member.getId(), member.getName(), member.getDepartment(), member.getInterest(), "-", member.getAvailability()); found++;
+            }
+        }
+        status.setText(" Search returned " + found + " records.");
+    }
+
+    private boolean contains(String value, String term) {
+        return value != null && value.toLowerCase(Locale.ROOT).contains(term);
+    }
+
+    private boolean containsKeywords(List<String> values, String term) {
+        if (values != null) for (String value : values) if (contains(value, term)) return true;
+        return false;
+    }
+
+    private void deleteRecord() {
+        String value = JOptionPane.showInputDialog(this, "Enter the student or faculty ID to delete:");
+        if (value == null) return;
+        try {
+            int id = Integer.parseInt(value.trim());
+            Student student = studentById(id);
+            Faculty member = facultyById(id);
+            if (student == null && member == null) throw new IllegalArgumentException("No record found for ID " + id + ".");
+            String name = student != null ? student.getName() : member.getName();
+            if (JOptionPane.showConfirmDialog(this, "Delete " + name + " (ID " + id + ")?", "Confirm deletion",
+                    JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+            if (student != null) students.remove(student);
+            if (member != null) faculty.remove(member);
+            rebuildIndexes();
+            clearResults();
+            status.setText(" Deleted record " + id + ". Save records to Excel to keep this change.");
+        } catch (Exception ex) { error(ex.getMessage()); }
+    }
+
+    private void saveRecords() {
+        try {
+            PersonBuilder builder = new PersonBuilder();
+            builder.savePersonList("src/StudentData.xlsx", students);
+            builder.savePersonList("src/FacultyData.xlsx", faculty);
+            status.setText(" Student and faculty records saved to Excel.");
+            JOptionPane.showMessageDialog(this, "Records saved successfully.", "ResearchConnect", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception ex) { error("Could not save records: " + ex.getMessage()); }
     }
 
     private GridBagConstraints constraints() {
@@ -230,7 +337,9 @@ public class ResearchConnectGUI extends JFrame {
                     studentMajor.getText().trim(), studentInterest.getText().trim(), keywords(studentKeywords.getText()),
                     studentStart.getText().trim(), studentEnd.getText().trim());
             requireFields(s.getFirst(), s.getLast(), s.getMajor(), s.getInterest(), s.getStartTime(), s.getEndTime());
+            validateAvailability(s.getStartTime(), s.getEndTime());
             students.add(s);
+            rebuildIndexes();
             status.setText(" Student added: " + s.getName());
             mentorSearchId.setText(String.valueOf(id));
         } catch (Exception ex) { error(ex.getMessage()); }
@@ -244,7 +353,9 @@ public class ResearchConnectGUI extends JFrame {
                     facultyDepartment.getText().trim(), facultyInterest.getText().trim(), keywords(facultyKeywords.getText()),
                     facultyStart.getText().trim(), facultyEnd.getText().trim());
             requireFields(f.getFirst(), f.getLast(), f.getDepartment(), f.getInterest(), f.getStartTime(), f.getEndTime());
+            validateAvailability(f.getStartTime(), f.getEndTime());
             faculty.add(f);
+            rebuildIndexes();
             status.setText(" Faculty member added: " + f.getName());
             collaboratorId.setText(String.valueOf(id));
         } catch (Exception ex) { error(ex.getMessage()); }
@@ -287,6 +398,7 @@ public class ResearchConnectGUI extends JFrame {
             if (student == null) throw new IllegalArgumentException("Student ID was not found.");
             requireFields(studentFirst.getText(), studentLast.getText(), studentMajor.getText(),
                     studentInterest.getText(), studentStart.getText(), studentEnd.getText());
+            validateAvailability(studentStart.getText(), studentEnd.getText());
             student.setFirstName(studentFirst.getText().trim());
             student.setLastName(studentLast.getText().trim());
             student.setMajor(studentMajor.getText().trim());
@@ -294,6 +406,7 @@ public class ResearchConnectGUI extends JFrame {
             student.setKeywords(keywords(studentKeywords.getText()));
             student.setStartTime(studentStart.getText().trim());
             student.setEndTime(studentEnd.getText().trim());
+            rebuildIndexes();
             status.setText(" Student updated: " + student.getName());
         } catch (Exception ex) { error(ex.getMessage()); }
     }
@@ -305,6 +418,7 @@ public class ResearchConnectGUI extends JFrame {
             if (member == null) throw new IllegalArgumentException("Faculty ID was not found.");
             requireFields(facultyFirst.getText(), facultyLast.getText(), facultyDepartment.getText(),
                     facultyInterest.getText(), facultyStart.getText(), facultyEnd.getText());
+            validateAvailability(facultyStart.getText(), facultyEnd.getText());
             member.setFirstName(facultyFirst.getText().trim());
             member.setLastName(facultyLast.getText().trim());
             member.setDepartment(facultyDepartment.getText().trim());
@@ -312,6 +426,7 @@ public class ResearchConnectGUI extends JFrame {
             member.setKeywords(keywords(facultyKeywords.getText()));
             member.setStartTime(facultyStart.getText().trim());
             member.setEndTime(facultyEnd.getText().trim());
+            rebuildIndexes();
             status.setText(" Faculty member updated: " + member.getName());
         } catch (Exception ex) { error(ex.getMessage()); }
     }
@@ -321,13 +436,53 @@ public class ResearchConnectGUI extends JFrame {
             throw new IllegalArgumentException("Please complete all required fields, including valid availability times.");
     }
 
-    private Student studentById(int id) {
-        for (Student s : students) if (s.getId() == id) return s;
+    private void rebuildIndexes() {
+        studentTree = null;
+        facultyTree = null;
+        studentIndex = new HashMap();
+        facultyIndex = new HashMap();
+        List<Student> sortedStudents = new ArrayList<Student>(students);
+        List<Faculty> sortedFaculty = new ArrayList<Faculty>(faculty);
+        sortedStudents.sort((a, b) -> Integer.compare(a.getId(), b.getId()));
+        sortedFaculty.sort((a, b) -> Integer.compare(a.getId(), b.getId()));
+        for (Student student : sortedStudents) {
+            studentTree = Node.add(student, studentTree);
+            studentIndex.add(student);
+        }
+        for (Faculty member : sortedFaculty) {
+            facultyTree = Node.add(member, facultyTree);
+            facultyIndex.add(member);
+        }
+    }
+
+    private void validateAvailability(String start, String end) {
+        java.time.LocalTime startTime = parseAvailabilityTime(start);
+        java.time.LocalTime endTime = parseAvailabilityTime(end);
+        if (startTime == null || endTime == null || !endTime.isAfter(startTime)) {
+            throw new IllegalArgumentException("Enter valid availability times with an end time later than the start time (for example, 9:00 AM to 12:00 PM).");
+        }
+    }
+
+    private java.time.LocalTime parseAvailabilityTime(String value) {
+        if (value == null) return null;
+        String input = value.trim().toUpperCase(Locale.ROOT);
+        String[] patterns = {"H:mm", "HH:mm", "h:mm a", "hh:mm a"};
+        for (String pattern : patterns) {
+            try { return java.time.LocalTime.parse(input, java.time.format.DateTimeFormatter.ofPattern(pattern, Locale.ROOT)); }
+            catch (java.time.format.DateTimeParseException ignored) { }
+        }
         return null;
     }
+
+    private Student studentById(int id) {
+        Person found = studentIndex.findByID(id);
+        if (found == null) found = Node.findByID(id, studentTree);
+        return found instanceof Student ? (Student) found : null;
+    }
     private Faculty facultyById(int id) {
-        for (Faculty f : faculty) if (f.getId() == id) return f;
-        return null;
+        Person found = facultyIndex.findByID(id);
+        if (found == null) found = Node.findByID(id, facultyTree);
+        return found instanceof Faculty ? (Faculty) found : null;
     }
 
     private void findMentors() {
@@ -373,18 +528,24 @@ public class ResearchConnectGUI extends JFrame {
             if (selected == null) throw new IllegalArgumentException("Faculty ID was not found.");
             clearResults();
             List<FacultyMatching.CollaborationResult> matches = FacultyMatching.findCollaborations(faculty);
-            int shown = 0;
-            for (FacultyMatching.CollaborationResult m : matches) {
-                Faculty other = null;
-                if (m.getFirstFaculty().getId() == selected.getId()) other = m.getSecondFaculty();
-                if (m.getSecondFaculty().getId() == selected.getId()) other = m.getFirstFaculty();
-                if (other != null) {
-                    addResult("Collaborator", other.getId(), other.getName(), other.getDepartment(),
-                            other.getInterest(), formatFacultyPercentage(m.getFirstFaculty(), m.getSecondFaculty(), m.getScore()), explain(m.getSharedInterests()));
-                    shown++;
-                }
+            PriorityQueue<FacultyMatching.CollaborationResult> ranking =
+                    new PriorityQueue<FacultyMatching.CollaborationResult>(
+                            (a, b) -> Integer.compare(b.getScore(), a.getScore()));
+            for (FacultyMatching.CollaborationResult match : matches) {
+                if (match.getFirstFaculty().getId() == selected.getId()
+                        || match.getSecondFaculty().getId() == selected.getId()) ranking.add(match);
             }
-            status.setText(" Found " + shown + " potential collaborators for " + selected.getName() + ".");
+            int shown = Math.min(5, ranking.size());
+            for (int i = 0; i < shown; i++) {
+                FacultyMatching.CollaborationResult match = ranking.poll();
+                Faculty other = match.getFirstFaculty().getId() == selected.getId()
+                        ? match.getSecondFaculty() : match.getFirstFaculty();
+                addResult("Collaborator", other.getId(), other.getName(), other.getDepartment(),
+                        other.getInterest(), formatFacultyPercentage(match.getFirstFaculty(),
+                                match.getSecondFaculty(), match.getScore()), explain(match.getSharedInterests()));
+            }
+            status.setText(" Found " + matches.size() + " potential collaborators; displaying top "
+                    + shown + " for " + selected.getName() + ".");
         } catch (Exception ex) { error(ex.getMessage()); }
     }
 
@@ -412,10 +573,43 @@ public class ResearchConnectGUI extends JFrame {
     }
 
     private void showStats() {
-        JOptionPane.showMessageDialog(this,
-                "Students: " + students.size() + "\nFaculty: " + faculty.size()
-                + "\nPotential unique faculty pairs: " + ((long)faculty.size() * (faculty.size()-1) / 2),
-                "ResearchConnect statistics", JOptionPane.INFORMATION_MESSAGE);
+        status.setText(" Calculating matching statistics...");
+        List<Student> studentSnapshot = new ArrayList<Student>(students);
+        List<Faculty> facultySnapshot = new ArrayList<Faculty>(faculty);
+        new SwingWorker<String, Void>() {
+            @Override
+            protected String doInBackground() {
+                long eligibleMentorships = 0;
+                long mentorshipComparisons = (long) studentSnapshot.size() * facultySnapshot.size();
+                for (Student student : studentSnapshot) eligibleMentorships += StudentMatching.findMatches(student, facultySnapshot).size();
+                List<FacultyMatching.CollaborationResult> collaborations = FacultyMatching.findCollaborations(facultySnapshot);
+                long interdisciplinary = 0;
+                long totalScore = 0;
+                for (FacultyMatching.CollaborationResult match : collaborations) {
+                    Faculty first = match.getFirstFaculty(), second = match.getSecondFaculty();
+                    if (first.getDepartment() != null && second.getDepartment() != null
+                            && !first.getDepartment().trim().isEmpty() && !second.getDepartment().trim().isEmpty()
+                            && !first.getDepartment().trim().equalsIgnoreCase(second.getDepartment().trim())) interdisciplinary++;
+                    totalScore += match.getScore();
+                }
+                double average = collaborations.isEmpty() ? 0.0 : (double) totalScore / collaborations.size();
+                return "Students: " + studentSnapshot.size() + "\nFaculty: " + facultySnapshot.size()
+                        + "\nPotential unique faculty pairs: " + ((long) facultySnapshot.size() * (facultySnapshot.size() - 1) / 2)
+                        + "\nMentorship comparisons: " + mentorshipComparisons
+                        + "\nEligible mentorship matches: " + eligibleMentorships
+                        + "\nEligible faculty collaborations: " + collaborations.size()
+                        + "\nInterdepartmental collaborations: " + interdisciplinary
+                        + "\nAverage collaboration score: " + String.format(Locale.ROOT, "%.2f", average);
+            }
+            @Override
+            protected void done() {
+                try {
+                    JOptionPane.showMessageDialog(ResearchConnectGUI.this, get(),
+                            "ResearchConnect statistics", JOptionPane.INFORMATION_MESSAGE);
+                    status.setText(" Dataset and matching statistics calculated.");
+                } catch (Exception ex) { error(ex.getMessage()); }
+            }
+        }.execute();
     }
 
     private void runSimulation() {
@@ -423,39 +617,77 @@ public class ResearchConnectGUI extends JFrame {
             error("Both student and faculty datasets must have records before running a simulation.");
             return;
         }
+        JTextField studentCount = new JTextField("500", 8);
+        JTextField facultyCount = new JTextField("100", 8);
+        JPanel choices = new JPanel(new GridLayout(0, 2, 8, 8));
+        choices.add(new JLabel("Number of students:")); choices.add(studentCount);
+        choices.add(new JLabel("Number of faculty:")); choices.add(facultyCount);
+        if (JOptionPane.showConfirmDialog(this, choices, "Simulation dataset size",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE) != JOptionPane.OK_OPTION) return;
+        try {
+            int requestedStudents = Integer.parseInt(studentCount.getText().trim());
+            int requestedFaculty = Integer.parseInt(facultyCount.getText().trim());
+            if (requestedStudents < 1 || requestedStudents > 10000 || requestedFaculty < 1 || requestedFaculty > 1000)
+                throw new IllegalArgumentException("Choose 1–10,000 students and 1–1,000 faculty members.");
+            status.setText(" Running simulation for " + requestedStudents + " students and " + requestedFaculty + " faculty...");
+            List<Student> studentSnapshot = new ArrayList<Student>(students);
+            List<Faculty> facultySnapshot = new ArrayList<Faculty>(faculty);
+            new SwingWorker<ResearchSimulation.Result, Void>() {
+                @Override
+                protected ResearchSimulation.Result doInBackground() {
+                    return ResearchSimulation.run(studentSnapshot, facultySnapshot, requestedStudents, requestedFaculty);
+                }
+                @Override
+                protected void done() {
+                    try { displaySimulation(get()); }
+                    catch (Exception ex) { error(ex.getCause() == null ? ex.getMessage() : ex.getCause().getMessage()); }
+                }
+            }.execute();
+        } catch (Exception ex) { error(ex.getMessage()); }
+    }
 
-        long eligible = 0;
-        for (Student s : students) {
-            eligible += StudentMatching.findMatches(s, faculty).size();
-        }
-
-        List<FacultyMatching.CollaborationResult> collaborations =
-                new ArrayList<FacultyMatching.CollaborationResult>(FacultyMatching.findCollaborations(faculty));
-        collaborations.sort((a, b) -> Integer.compare(b.getScore(), a.getScore()));
-
+    private void displaySimulation(ResearchSimulation.Result simulation) {
         clearResults();
-        int shown = Math.min(5, collaborations.size());
-        for (int i = 0; i < shown; i++) {
-            FacultyMatching.CollaborationResult m = collaborations.get(i);
-            addResult("Simulation",
-                    m.getSecondFaculty().getId(),
-                    m.getFirstFaculty().getName() + " + " + m.getSecondFaculty().getName(),
-                    m.getFirstFaculty().getDepartment() + " / " + m.getSecondFaculty().getDepartment(),
-                    "Faculty collaboration",
-                    formatFacultyPercentage(m.getFirstFaculty(), m.getSecondFaculty(), m.getScore()),
-                    explain(m.getSharedInterests()));
+        List<StudentMatching.MatchResult> mentors = simulation.getSampleMentors();
+        PriorityQueue<StudentMatching.MatchResult> mentorRanking =
+                new PriorityQueue<StudentMatching.MatchResult>(
+                        (a, b) -> Integer.compare(b.getScore(), a.getScore()));
+        mentorRanking.addAll(mentors);
+        int mentorCount = Math.min(5, mentorRanking.size());
+        for (int i = 0; i < mentorCount; i++) {
+            StudentMatching.MatchResult match = mentorRanking.poll();
+            addResult("Top mentor (sample student)", match.getFaculty().getId(),
+                    match.getFaculty().getName(), match.getFaculty().getDepartment(),
+                    match.getFaculty().getInterest(), match.getScore() + "%",
+                    explain(match.getSharedInterests()));
         }
-
-        long uniquePairs = (long) faculty.size() * (faculty.size() - 1) / 2;
-        String report = "Simulation complete (using loaded dataset)\n\n"
-                + "Mentorship: " + students.size() + " students compared with " + faculty.size() + " faculty\n"
-                + "Eligible student-faculty matches found: " + eligible + "\n\n"
-                + "Collaboration: " + faculty.size() + " faculty, " + uniquePairs + " unique pairs possible\n"
-                + "Eligible collaboration pairs: " + collaborations.size() + "\n\n"
-                + "Top " + shown + " faculty collaborations by score are shown in the results table.";
-
+        int shown = Math.min(5, simulation.getTopCollaborations().size());
+        for (int i = 0; i < shown; i++) {
+            FacultyMatching.CollaborationResult match = simulation.getTopCollaborations().get(i);
+            addResult("Top collaboration", match.getSecondFaculty().getId(),
+                    match.getFirstFaculty().getName() + " + " + match.getSecondFaculty().getName(),
+                    match.getFirstFaculty().getDepartment() + " / " + match.getSecondFaculty().getDepartment(),
+                    "Faculty collaboration", formatFacultyPercentage(match.getFirstFaculty(),
+                            match.getSecondFaculty(), match.getScore()), explain(match.getSharedInterests()));
+        }
+        String report = "Simulation complete\n\n"
+                + "Mentorship pipeline\nStudents: " + simulation.getStudents()
+                + "\nFaculty: " + simulation.getFaculty()
+                + "\nStudent-faculty comparisons: " + simulation.getMentorshipComparisons()
+                + "\nEligible mentorship matches: " + simulation.getEligibleMentorships()
+                + "\nTotal top-five mentor recommendations across students: " + simulation.getTopFiveMentorRecommendations()
+                + "\nRuntime: " + String.format(Locale.ROOT, "%.3f ms", simulation.getMentorshipNanos() / 1_000_000.0)
+                + "\n\nFaculty collaboration pipeline\nFaculty: " + simulation.getFaculty()
+                + "\nUnique pairs compared: " + simulation.getPossibleFacultyPairs()
+                + "\nEligible collaborations: " + simulation.getEligibleFacultyPairs()
+                + "\nInterdepartmental collaborations: " + simulation.getInterdisciplinaryPairs()
+                + "\nAverage collaboration score: " + String.format(Locale.ROOT, "%.2f", simulation.getAverageCollaborationScore())
+                + "\nRuntime: " + String.format(Locale.ROOT, "%.3f ms", simulation.getCollaborationNanos() / 1_000_000.0)
+                + "\n\nThe top mentor recommendations shown are for the first simulated student."
+                + "\nThe top five faculty collaborations are shown in the results table.";
         JOptionPane.showMessageDialog(this, report, "Simulation results", JOptionPane.INFORMATION_MESSAGE);
-        status.setText(" Simulation finished using loaded data. Showing top " + shown + " faculty collaborations.");
+        status.setText(" Simulation completed for " + simulation.getStudents() + " students and "
+                + simulation.getFaculty() + " faculty members.");
     }
 
     private String formatStudentPercentage(Student student, Faculty member, int score) {
@@ -463,15 +695,7 @@ public class ResearchConnectGUI extends JFrame {
     }
 
     private String formatFacultyPercentage(Faculty first, Faculty second, int score) {
-        int possibleKeywordMatches = Math.min(keywordSet(first.getKeywords()).size(),
-                keywordSet(second.getKeywords()).size());
-        boolean differentDepartments = first.getDepartment() != null
-                && second.getDepartment() != null
-                && !first.getDepartment().trim().equalsIgnoreCase(second.getDepartment().trim());
-        int maximum = possibleKeywordMatches + 2 + (differentDepartments ? 1 : 0);
-        if (maximum <= 0) return "0%";
-        int percentage = (int)Math.round(100.0 * score / maximum);
-        return Math.max(0, Math.min(100, percentage)) + "%";
+        return FacultyMatching.getCollaborationPercentage(first, second, score) + "%";
     }
 
     private Set<String> keywordSet(List<String> keywords) {

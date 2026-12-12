@@ -49,7 +49,7 @@ public class FacultyMatchTesting {
         List<FacultyMatching.CollaborationResult> collaborations =
                 FacultyMatching.findCollaborations(faculty);
 
-        // A-B scores 4. B-C and B-D each score 1 for different departments.
+        // A-B scores 8. B-C and B-D each score 5 for different departments.
         // A-C is eligible but scores zero. The duplicate A record is ignored.
         check(collaborations.size() == 4,
                 "Exactly four unique, eligible collaborations should be returned.");
@@ -58,19 +58,23 @@ public class FacultyMatchTesting {
         check(top.getFirstFaculty().getId() == 301
                         && top.getSecondFaculty().getId() == 302,
                 "The A-B collaboration should rank first.");
-        check(top.getScore() == 4, "A-B should score 4 points.");
+        check(top.getScore() == 8, "A-B should score 8 points (5 department + 1 keyword + 2 interest).");
+        check(FacultyMatching.getCollaborationPercentage(facultyA, facultyB, top.getScore()) == 89,
+                "Collaboration percentage must use the five-point department bonus in its denominator.");
+        check(FacultyMatching.findTopCollaborations(faculty, 2).size() == 2,
+                "Priority-queue ranking should return the requested number of top collaborations.");
 
         FacultyMatching.CollaborationResult second = collaborations.get(1);
         check(second.getFirstFaculty().getId() == 302
                         && second.getSecondFaculty().getId() == 303,
                 "The B-C collaboration should rank second.");
-        check(second.getScore() == 1, "B-C should score 1 point for different departments.");
+        check(second.getScore() == 5, "B-C should score 5 points for different departments.");
 
         FacultyMatching.CollaborationResult third = collaborations.get(2);
         check(third.getFirstFaculty().getId() == 302
                         && third.getSecondFaculty().getId() == 304,
                 "The B-D collaboration should rank third.");
-        check(third.getScore() == 1, "B-D should score 1 point for different departments.");
+        check(third.getScore() == 5, "B-D should score 5 points for different departments.");
 
         FacultyMatching.CollaborationResult fourth = collaborations.get(3);
         check(fourth.getFirstFaculty().getId() == 301

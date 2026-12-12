@@ -15,6 +15,7 @@ public interface ResearchRepository {
 	 * @return Person The person with the desired ID
 	 */
 	public static Person findByID(int target, List<Person> array) {
+        if (array == null || array.isEmpty()) return null;
 		int left = 0;
 		int right = array.size() - 1;
 		
@@ -59,9 +60,7 @@ public interface ResearchRepository {
 			int mid = left + (right - left) / 2;
 			
 			if (array.get(mid).getId() == person.getId()) {
-				// Handles duplicate IDs
-				System.out.println("The person you entered shares an ID with " + array.get(mid).getName());
-				break;
+				return array;
 			} else if (array.get(mid).getId() < person.getId()) {
 				left = mid + 1;
 			} else {

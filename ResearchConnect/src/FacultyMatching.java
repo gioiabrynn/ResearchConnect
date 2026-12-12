@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.PriorityQueue;
 import java.util.Locale;
 import java.util.Set;
 
@@ -17,7 +18,8 @@ import java.util.Set;
  *  - The faculty members must have overlapping availability.
  *
  * Scoring for eligible pairs:
- *  - 1 point when they are in different departments.
+ *  - 5 points when they are in different departments, prioritizing
+ *    interdisciplinary collaborations.
  *  - 1 point for each distinct common research keyword.
  *  - 2 points when their research-interest descriptions match.
  */
@@ -117,8 +119,8 @@ public final class FacultyMatching {
         String secondDepartment = normalize(second.getDepartment());
         if (!firstDepartment.isEmpty() && !secondDepartment.isEmpty()
                 && !firstDepartment.equals(secondDepartment)) {
-            score += 1;
-            shared.add("Different departments: " + first.getDepartment()
+            score += 5;
+            shared.add("Different departments (+5): " + first.getDepartment()
                     + " / " + second.getDepartment());
         }
 
@@ -126,14 +128,92 @@ public final class FacultyMatching {
         Set<String> sharedKeywords = commonKeywords(first.getKeywords(),
                 second.getKeywords());
         score += sharedKeywords.size();
-        shared.addAll(sharedKeywords);
+        for (String keyword : sharedKeywords) shared.add("Shared keyword (+1): " + keyword);
 
         if (sameResearchInterest(first.getInterest(), second.getInterest())) {
             score += 2;
-            shared.add("Research interest: " + first.getInterest());
+            shared.add("Research interest (+2): " + first.getInterest());
+        }
+
+        if (!firstDepartment.isEmpty() && !secondDepartment.isEmpty()
+                && !firstDepartment.equals(secondDepartment)) {
+            Set<String> complementary = complementaryKeywords(first.getKeywords(), second.getKeywords());
+            if (!complementary.isEmpty()) {
+                shared.add("Potential complementary research areas (non-overlapping keywords): "
+                        + String.join(", ", complementary));
+            }
         }
 
         return new CollaborationResult(first, second, score, shared);
+    }
+
+
+    public static List<CollaborationResult> findTopCollaborations(
+            List<Faculty> facultyMembers, int limit) {
+        return topCollaborationsFromResults(findCollaborations(facultyMembers), limit);
+    }
+
+    public static List<CollaborationResult> topCollaborationsFromResults(
+            List<CollaborationResult> collaborations, int limit) {
+        List<CollaborationResult> top = new ArrayList<CollaborationResult>();
+        if (collaborations == null || limit <= 0) return top;
+        PriorityQueue<CollaborationResult> ranking = new PriorityQueue<CollaborationResult>(
+                Math.max(1, collaborations.size()), new Comparator<CollaborationResult>() {
+                    @Override
+                    public int compare(CollaborationResult a, CollaborationResult b) {
+                        int score = Integer.compare(a.getScore(), b.getScore());
+                        if (score != 0) return score;
+                        return b.toString().compareToIgnoreCase(a.toString());
+                    }
+                });
+        ranking.addAll(collaborations);
+        while (!ranking.isEmpty() && top.size() < limit) top.add(ranking.poll());
+        Collections.reverse(top);
+        return top;
+    }
+
+    public static int getMaximumPossibleScore(Faculty first, Faculty second) {
+        if (first == null || second == null) return 0;
+        int keywordMaximum = Math.min(commonKeywordUniverseSize(first.getKeywords()),
+                commonKeywordUniverseSize(second.getKeywords()));
+        String firstDepartment = normalize(first.getDepartment());
+        String secondDepartment = normalize(second.getDepartment());
+        boolean differentDepartments = !firstDepartment.isEmpty() && !secondDepartment.isEmpty()
+                && !firstDepartment.equals(secondDepartment);
+        return keywordMaximum + 2 + (differentDepartments ? 5 : 0);
+    }
+
+    public static int getCollaborationPercentage(Faculty first, Faculty second, int score) {
+        int maximum = getMaximumPossibleScore(first, second);
+        if (maximum <= 0) return 0;
+        return Math.max(0, Math.min(100, (int) Math.round(100.0 * score / maximum)));
+    }
+
+    private static int commonKeywordUniverseSize(List<String> keywords) {
+        if (keywords == null) return 0;
+        Set<String> normalized = new LinkedHashSet<String>();
+        for (String keyword : keywords) {
+            String value = normalize(keyword);
+            if (!value.isEmpty()) normalized.add(value);
+        }
+        return normalized.size();
+    }
+
+    private static Set<String> complementaryKeywords(List<String> first, List<String> second) {
+        Set<String> a = new LinkedHashSet<String>();
+        Set<String> b = new LinkedHashSet<String>();
+        if (first != null) for (String value : first) {
+            String normalized = normalize(value);
+            if (!normalized.isEmpty()) a.add(normalized);
+        }
+        if (second != null) for (String value : second) {
+            String normalized = normalize(value);
+            if (!normalized.isEmpty()) b.add(normalized);
+        }
+        Set<String> result = new LinkedHashSet<String>();
+        for (String value : a) if (!b.contains(value)) result.add(value);
+        for (String value : b) if (!a.contains(value)) result.add(value);
+        return result;
     }
 
     private static Set<String> commonKeywords(List<String> first, List<String> second) {

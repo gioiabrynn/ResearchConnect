@@ -95,14 +95,12 @@ public final class StudentMatching {
                 + interestSimilarity * 35.0 + departmentSimilarity * 10.0);
         if (score <= 0) return null;
 
-        if (interestSimilarity > 0.0) {
-            explanation.add("Research-interest similarity: "
-                    + Math.round(interestSimilarity * 100.0) + "%");
-        }
-        if (departmentSimilarity > 0.0) {
-            explanation.add("Department relevance: "
-                    + Math.round(departmentSimilarity * 100.0) + "%");
-        }
+        explanation.add("Research keyword contribution: "
+                + String.format(Locale.ROOT, "%.1f", keywordSimilarity * 55.0) + "/55");
+        explanation.add("Research-interest contribution: "
+                + String.format(Locale.ROOT, "%.1f", interestSimilarity * 35.0) + "/35");
+        explanation.add("Department relevance contribution: "
+                + String.format(Locale.ROOT, "%.1f", departmentSimilarity * 10.0) + "/10");
         return new MatchResult(faculty, Math.max(0, Math.min(100, score)), explanation);
     }
 

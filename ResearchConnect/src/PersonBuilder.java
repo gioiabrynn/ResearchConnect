@@ -1,6 +1,7 @@
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.FileOutputStream;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +13,7 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
 /**
  * @author: Sidney Patterson
@@ -111,6 +113,50 @@ public class PersonBuilder {
         return keywords;
     }
 	
+	public void savePersonList(String filePath, List<? extends Person> people) throws IOException {
+        File file = new File(filePath);
+        Workbook workbook;
+        if (file.isFile()) {
+            try (FileInputStream stream = new FileInputStream(file)) {
+                workbook = WorkbookFactory.create(stream);
+            } catch (EncryptedDocumentException ex) {
+                throw new IOException("Could not open data workbook: " + file.getName(), ex);
+            }
+        } else {
+            workbook = new XSSFWorkbook();
+            workbook.createSheet("ResearchConnect");
+        }
+        try (Workbook wb = workbook) {
+            Sheet sheet = wb.getSheetAt(0);
+            int last = sheet.getLastRowNum();
+            for (int rowIndex = last; rowIndex >= 1; rowIndex--) {
+                Row row = sheet.getRow(rowIndex);
+                if (row != null) sheet.removeRow(row);
+            }
+            if (sheet.getRow(0) == null) {
+                Row header = sheet.createRow(0);
+                String[] labels = {"ID", "First Name", "Last Name", "Major / Department", "Research Interest", "Keywords", "Start Time", "End Time"};
+                for (int i = 0; i < labels.length; i++) header.createCell(i).setCellValue(labels[i]);
+            }
+            int rowIndex = 1;
+            for (Person person : people) {
+                Row row = sheet.createRow(rowIndex++);
+                row.createCell(0).setCellValue(person.getId());
+                row.createCell(1).setCellValue(person.getFirst());
+                row.createCell(2).setCellValue(person.getLast());
+                row.createCell(3).setCellValue(person instanceof Student
+                        ? ((Student) person).getMajor() : ((Faculty) person).getDepartment());
+                row.createCell(4).setCellValue(person.getInterest());
+                row.createCell(5).setCellValue(String.join(", ", person.getKeywords()));
+                row.createCell(6).setCellValue(person.getStartTime());
+                row.createCell(7).setCellValue(person.getEndTime());
+            }
+            try (FileOutputStream output = new FileOutputStream(file)) {
+                wb.write(output);
+            }
+        }
+    }
+
 	/**
 	 * Creates a binary search tree.
 	 * 
