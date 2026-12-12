@@ -86,16 +86,25 @@ public enum Department {
 	// Links a department string back to its enum
 	private static final Map<String, Department> DEPT_BY_NAME = new HashMap<>();
 	
-	static { // Runs once to set up the class
-		for (Department dept : values()) {
-			// Populates the maps
-			MAJORS_BY_DEPT.put(dept, new ArrayList<>());
-			DEPT_BY_NAME.put(dept.displayName, dept);
-		}
-		for (Major major : Major.values()) {
-			// Adds each relevant major to each department
-			MAJORS_BY_DEPT.get(major.getDepartment()).add(major);
-		}
+	private static boolean majorsLoaded = false;
+
+	static {
+	    for (Department dept : values()) {
+	    	// Populates the maps
+	        MAJORS_BY_DEPT.put(dept, new ArrayList<>());
+	        DEPT_BY_NAME.put(dept.displayName, dept);
+	    }
+	}
+	
+	//Loads the Major enum only when getMajors is first called.
+	private static void loadMajors() {
+	    if (!majorsLoaded) {
+	        for (Major major : Major.values()) {
+	            MAJORS_BY_DEPT.get(major.getDepartment()).add(major);
+	        }
+
+	        majorsLoaded = true;
+	    }
 	}
 	
 	// Constructor
@@ -110,7 +119,8 @@ public enum Department {
 	
 	// Returns a list of majors in a department
 	public List<Major> getMajors() {
-		return MAJORS_BY_DEPT.get(this);
+	    loadMajors();
+	    return MAJORS_BY_DEPT.get(this);
 	}
 	
 	// Gets the enum name from a string

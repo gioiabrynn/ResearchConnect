@@ -21,6 +21,11 @@ public class Faculty extends Person {
 
     // Getters
     public String getDepartment() {return department;}
+    
+    // Setters
+    public void setDepartment(String department) {
+        this.department = department == null ? "" : department.trim();
+    }
 
     // Custom toString() method
     @Override

@@ -31,7 +31,7 @@ public enum Major {
 	EDUCATION_MA("Education, MA", Department.EDUCATION),
 	EDUCATION_AND_HUMAN_DEVELOPMENT_BA("Education and Human Development, BA", Department.EDUCATION_AND_HUMAN_DEVELOPMENT),
 	TEACHER_EDUCATION_BA("Teacher Education, BA", Department.EDUCATION_AND_HUMAN_DEVELOPMENT),
-	ENTREPRENEURSHIP_BS("Entrepeneurship, BS", Department.ENTREPRENEURSHIP),
+	ENTREPRENEURSHIP_BS("Entrepreneurship, BS",Department.ENTREPRENEURSHIP),
 	ENVIRONMENTAL_SCIENCE_BS("Environmental Science, BS", Department.ENVIRONMENTAL),
 	ENVIRONMENTAL_SCIENCE_PSM("Environmental Science, PSM", Department.ENVIRONMENTAL),
 	ENVIRONMENTAL_STUDIES_BA("Environmental Studies, BA", Department.ENVIRONMENTAL),
