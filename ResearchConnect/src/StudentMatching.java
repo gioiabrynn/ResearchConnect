@@ -68,107 +68,129 @@ public final class StudentMatching {
     }
 
     /**
-     * Scores one student/faculty pair.
-     *
-     * @return a result if the pair passes all eligibility rules; otherwise null
+     * Scores one student/faculty pair on a 0-100 scale.
+     * Research keywords carry 55%, the full research-interest description 35%,
+     * and department relevance 10%. Department is a preference, not a hard
+     * exclusion, so cross-department research matches can still be recommended.
+     * Availability overlap remains an eligibility requirement.
      */
     public static MatchResult scoreMatch(Student student, Faculty faculty) {
         if (student == null || faculty == null) {
             throw new IllegalArgumentException("Student and faculty cannot be null.");
         }
-
-        // Do not pair a person with themselves (IDs identify people in this project).
-        if (student.getId() == faculty.getId()) {
-            return null;
-        }
-
-        // A student can only be paired with faculty in the student's major/department.
-        if (!departmentsMatch(student.getMajor(), faculty.getDepartment())) {
-            return null;
-        }
-
-        // Both people must have a real, overlapping availability interval.
+        if (student.getId() == faculty.getId()) return null;
         if (!hasOverlappingAvailability(student.getStartTime(), student.getEndTime(),
-                faculty.getStartTime(), faculty.getEndTime())) {
-            return null;
+                faculty.getStartTime(), faculty.getEndTime())) return null;
+
+        List<String> explanation = new ArrayList<String>();
+        double keywordSimilarity = keywordSimilarity(student.getKeywords(), faculty.getKeywords(), explanation);
+        double interestSimilarity = textSimilarity(student.getInterest(), faculty.getInterest());
+        double departmentSimilarity = textSimilarity(student.getMajor(), faculty.getDepartment());
+
+        // Department alone is not enough: a recommendation must have at least
+        // some evidence of shared or related research.
+        if (keywordSimilarity <= 0.0 && interestSimilarity <= 0.0) return null;
+
+        int score = (int)Math.round(keywordSimilarity * 55.0
+                + interestSimilarity * 35.0 + departmentSimilarity * 10.0);
+        if (score <= 0) return null;
+
+        if (interestSimilarity > 0.0) {
+            explanation.add("Research-interest similarity: "
+                    + Math.round(interestSimilarity * 100.0) + "%");
         }
-
-        // Each distinct shared keyword contributes exactly one point.
-        Set<String> sharedKeywords = commonKeywords(student.getKeywords(),
-                faculty.getKeywords());
-        int score = sharedKeywords.size();
-
-        List<String> shared = new ArrayList<String>(sharedKeywords);
-        if (sameResearchInterest(student.getInterest(), faculty.getInterest())) {
-            score += 2;
-            shared.add("Research interest: " + student.getInterest());
+        if (departmentSimilarity > 0.0) {
+            explanation.add("Department relevance: "
+                    + Math.round(departmentSimilarity * 100.0) + "%");
         }
-
-        return new MatchResult(faculty, score, shared);
-    }
-    
-    
-    //Checks whether either value is null.
-    //Removes the degree suffix from the student's major.
-    //Compares the remaining major with the faculty department.
-    //@return true when the two names match.
-    private static boolean departmentsMatch(String majorName, String departmentName) {
-
-        if (majorName == null || departmentName == null) {
-            return false;
-        }
-
-        String major = majorName.trim();
-
-        int degreeSuffix = major.lastIndexOf(',');
-
-        if (degreeSuffix >= 0) {
-            major = major.substring(0, degreeSuffix);
-        }
-
-        return canonicalDepartment(major).equals(canonicalDepartment(departmentName));
-    }
-    
-    //normalizes department names by removing punctuation and 
-    //spaces after applying the existing normalize() method.
-    private static String canonicalDepartment(String value) {
-        return normalize(value).replaceAll("[^a-z0-9]", "");
+        return new MatchResult(faculty, Math.max(0, Math.min(100, score)), explanation);
     }
 
-    private static Set<String> commonKeywords(List<String> first, List<String> second) {
-        // Normalize the second list first so comparisons ignore case and extra spaces.
-        Set<String> secondNormalized = new LinkedHashSet<String>();
-        if (second != null) {
-            for (String keyword : second) {
-                String normalized = normalize(keyword);
-                if (!normalized.isEmpty()) {
-                    secondNormalized.add(normalized);
+    /**
+     * Greedily pairs each keyword with at most one keyword from the other list.
+     * Similarity combines token overlap and phrase containment, so related
+     * multi-word terms can receive partial credit rather than requiring exact
+     * string equality. The final value is normalized to the 0-1 range.
+     */
+    private static double keywordSimilarity(List<String> first, List<String> second,
+                                            List<String> explanation) {
+        List<String> a = cleanKeywords(first);
+        List<String> b = cleanKeywords(second);
+        if (a.isEmpty() || b.isEmpty()) return 0.0;
+
+        boolean[] usedA = new boolean[a.size()];
+        boolean[] usedB = new boolean[b.size()];
+        double total = 0.0;
+        int matches = 0;
+        while (true) {
+            double best = 0.0;
+            int bestA = -1;
+            int bestB = -1;
+            for (int i = 0; i < a.size(); i++) {
+                for (int j = 0; j < b.size(); j++) {
+                    if (usedA[i] || usedB[j]) continue;
+                    double similarity = textSimilarity(a.get(i), b.get(j));
+                    if (similarity > best) {
+                        best = similarity;
+                        bestA = i;
+                        bestB = j;
+                    }
                 }
             }
+            if (bestA < 0 || best < 0.30) break;
+            usedA[bestA] = true;
+            usedB[bestB] = true;
+            total += best;
+            matches++;
+            explanation.add("Related keyword: " + a.get(bestA) + " ↔ " + b.get(bestB)
+                    + " (" + Math.round(best * 100.0) + "%)");
         }
-
-        // A set prevents duplicate keywords from earning duplicate points.
-        Set<String> matches = new LinkedHashSet<String>();
-        if (first != null) {
-            for (String keyword : first) {
-                String normalized = normalize(keyword);
-                if (!normalized.isEmpty() && secondNormalized.contains(normalized)) {
-                    matches.add(normalized);
-                }
-            }
-        }
-        return matches;
+        return total / Math.max(a.size(), b.size());
     }
 
-    private static boolean sameResearchInterest(String first, String second) {
+    private static List<String> cleanKeywords(List<String> keywords) {
+        List<String> cleaned = new ArrayList<String>();
+        if (keywords == null) return cleaned;
+        Set<String> seen = new LinkedHashSet<String>();
+        for (String keyword : keywords) {
+            String value = normalize(keyword);
+            if (!value.isEmpty() && seen.add(value)) cleaned.add(value);
+        }
+        return cleaned;
+    }
+
+    /** Token Jaccard similarity with a boost for exact or contained phrases. */
+    private static double textSimilarity(String first, String second) {
         String a = normalize(first);
         String b = normalize(second);
-        return !a.isEmpty() && a.equals(b);
+        if (a.isEmpty() || b.isEmpty()) return 0.0;
+        if (a.equals(b)) return 1.0;
+        if (a.contains(b) || b.contains(a)) return 0.85;
+
+        Set<String> aTokens = tokens(a);
+        Set<String> bTokens = tokens(b);
+        if (aTokens.isEmpty() || bTokens.isEmpty()) return 0.0;
+        Set<String> intersection = new LinkedHashSet<String>(aTokens);
+        intersection.retainAll(bTokens);
+        Set<String> union = new LinkedHashSet<String>(aTokens);
+        union.addAll(bTokens);
+        double jaccard = (double)intersection.size() / union.size();
+        double coverage = (double)intersection.size()
+                / Math.min(aTokens.size(), bTokens.size());
+        return Math.min(1.0, jaccard * 0.65 + coverage * 0.35);
+    }
+
+    private static Set<String> tokens(String value) {
+        Set<String> result = new LinkedHashSet<String>();
+        for (String token : value.toLowerCase(Locale.ROOT).split("[^a-z0-9]+")) {
+            if (token.length() > 1) result.add(token);
+        }
+        return result;
     }
 
     private static String normalize(String value) {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT)
-                .replaceAll("\\s+", " ");
+                .replaceAll("[^a-z0-9]+", " ").replaceAll("\\s+", " ").trim();
     }
 
     private static LocalTime parseTime(String value) {
